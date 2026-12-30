@@ -1078,6 +1078,7 @@ function loadState() {
 
 let state = loadState();
 let currentNewsTab = 'egypt';
+let footballRange = 'today';
 let currentLearnTab = 'courses';
 let activeFolderId = state.folders[0]?.id || 'f_think';
 let dailyHackIdx = 0;
@@ -1465,9 +1466,15 @@ function renderCalendar() {
 function renderNews() {
   const box = document.getElementById('newsContainer');
   if (currentNewsTab === 'football') {
-    box.innerHTML = state.football.map(m => `
+    const toggleHtml = `
+      <div style="display:flex; gap:8px; margin-bottom:12px;">
+        <button class="pill ${footballRange === 'today' ? 'active' : ''}" onclick="setFootballRange('today')">📅 Today's Matches</button>
+        <button class="pill ${footballRange === 'week' ? 'active' : ''}" onclick="setFootballRange('week')">🗓️ Next 7 Days</button>
+      </div>
+    `;
+    const matchesHtml = state.football.length ? state.football.map(m => `
       <div class="match-card">
-        <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; gap:6px; flex-wrap:wrap;">
           <span class="badge badge-blue">⚽ ${esc(m.league)}</span>
           <span style="font-weight:700; color:var(--text-muted);">${esc(m.time)}</span>
         </div>
@@ -1477,11 +1484,18 @@ function renderNews() {
           <span style="flex:1; text-align:right;">${esc(m.away)}</span>
         </div>
         <div class="feed-actions">
-          <button class="btn btn-soft btn-sm" onclick='addMatchToCalendar(${JSON.stringify(m.home)}, ${JSON.stringify(m.away)}, ${JSON.stringify(m.league)}, ${JSON.stringify(m.time)}, ${JSON.stringify(m.date || todayStr())})'>📅 + Calendar</button>
+          <button class="btn btn-soft btn-sm" onclick='addMatchToCalendar(${JSON.stringify(m.home)}, ${JSON.stringify(m.away)}, ${JSON.stringify(m.league)}, ${JSON.stringify(m.rawTime || "20:00")}, ${JSON.stringify(m.date || todayStr())})'>📅 + Calendar</button>
           <button class="btn btn-outline btn-sm" onclick='openSaveModal(${JSON.stringify({type:"Match", title: m.home + " vs " + m.away + " (" + m.league + ")", note: m.time + " - " + m.status, url:""})})'>📁 Save</button>
         </div>
       </div>
-    `).join('');
+    `).join('') : `
+      <div class="card" style="text-align:center; padding:20px;">
+        <div style="font-weight:700; margin-bottom:6px;">⚽ لا توجد مباريات كبرى في البطولات المختارة حالياً</div>
+        <div style="font-size:12.5px; color:var(--text-muted); margin-bottom:10px;">جرب الضغط على <b>Next 7 Days</b> لعرض مباريات الأسبوع القادم.</div>
+        <button class="btn btn-primary btn-sm" onclick="setFootballRange('week')">🗓️ عرض مباريات الأسبوع</button>
+      </div>
+    `;
+    box.innerHTML = toggleHtml + matchesHtml;
     return;
   }
 
@@ -1814,26 +1828,51 @@ async function fetchLiveNews() {
   if (trends.length) state.news.trends = trends;
 }
 
+function getCairoCompactDate(offsetDays = 0) {
+  const d = new Date(Date.now() + offsetDays * 86400000);
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+  return parts.replace(/-/g, '');
+}
+
+async function setFootballRange(range) {
+  footballRange = range;
+  renderNews();
+  showToast(range === 'today' ? '⚽ Loading today\'s matches...' : '⚽ Loading next 7 days...');
+  await fetchLiveFootball();
+  saveState();
+  renderNews();
+  renderHome();
+}
+
 async function fetchLiveFootball() {
   const leagues = [
     { slug: 'egy.1', name: 'Egyptian Premier League' },
+    { slug: 'caf.champions', name: 'CAF Champions League' },
+    { slug: 'ksa.1', name: 'Saudi Pro League' },
     { slug: 'uefa.champions', name: 'UEFA Champions League' },
     { slug: 'eng.1', name: 'Premier League' },
     { slug: 'esp.1', name: 'La Liga' }
   ];
+  const dateParam = footballRange === 'week'
+    ? `${getCairoCompactDate(0)}-${getCairoCompactDate(6)}`
+    : getCairoCompactDate(0);
+
   let matches = [];
   for (const lg of leagues) {
     try {
-      const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${lg.slug}/scoreboard`);
+      const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${lg.slug}/scoreboard?dates=${dateParam}`);
       if (!r.ok) continue;
       const d = await r.json();
-      (d.events || []).slice(0, 4).forEach(ev => {
+      (d.events || []).slice(0, 6).forEach(ev => {
         const comp = ev.competitions?.[0];
         if (!comp) return;
         const home = comp.competitors?.find(c => c.homeAway === 'home');
         const away = comp.competitors?.find(c => c.homeAway === 'away');
         const dt = new Date(ev.date);
-        const cairoTime = dt.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Cairo' }) + ' Cairo';
+        const dateLabel = dt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Africa/Cairo' });
+        const timeOnly = dt.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Cairo' });
+        const cairoTime = `${dateLabel} • ${timeOnly} Cairo`;
+        const cairoIsoDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(dt);
         const stateType = comp.status?.type?.state;
         const score = stateType === 'pre' ? 'VS' : `${home?.score ?? 0} - ${away?.score ?? 0}`;
         matches.push({
@@ -1842,13 +1881,16 @@ async function fetchLiveFootball() {
           home: home?.team?.shortDisplayName || 'Home',
           away: away?.team?.shortDisplayName || 'Away',
           time: cairoTime,
-          date: ev.date.split('T')[0],
+          rawTime: timeOnly,
+          date: cairoIsoDate,
+          timestamp: dt.getTime(),
           status: stateType === 'in' ? `LIVE ${score}` : (stateType === 'post' ? `FT ${score}` : score)
         });
       });
     } catch (e) {}
   }
-  if (matches.length) state.football = matches;
+  matches.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+  state.football = matches;
 }
 
 async function fetchLiveBooksAndVideos() {
