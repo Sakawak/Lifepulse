@@ -2027,15 +2027,29 @@ async function fetchRssItems(rssUrl, limit = 8) {
       const text = await res.text();
       if (text.includes('<item>') || text.includes('<entry>')) {
         const doc = new DOMParser().parseFromString(text, 'text/xml');
-        const nodes = Array.from(doc.querySelectorAll('item, entry')).slice(0, limit);
-        return nodes.map((n, i) => ({
-          id: 'rss_' + Date.now() + '_' + i,
-          title: (n.querySelector('title')?.textContent || '').replace(/ - [^-]+$/, '').trim(),
-          source: n.querySelector('source')?.textContent || n.querySelector('author name')?.textContent || 'Live Feed',
-          time: formatShortTime(n.querySelector('pubDate, updated')?.textContent),
-          url: n.querySelector('link')?.getAttribute('href') || n.querySelector('link')?.textContent || '#',
-          desc: ''
-        }));
+        const nodes = Array.from(doc.querySelectorAll('item, entry'));
+        const items = nodes.map((n, i) => {
+          const rawDate = n.querySelector('pubDate, updated')?.textContent || '';
+          const ts = rawDate ? new Date(rawDate).getTime() : 0;
+          const approxTraffic = n.getElementsByTagName('ht:approx_traffic')[0]?.textContent || '';
+          const newsTitle = n.getElementsByTagName('ht:news_item_title')[0]?.textContent || '';
+          const newsUrl = n.getElementsByTagName('ht:news_item_url')[0]?.textContent || '';
+          const titleRaw = (n.querySelector('title')?.textContent || '').replace(/ - [^-]+$/, '').trim();
+          const finalTitle = newsTitle ? `${titleRaw} — ${newsTitle}` : titleRaw;
+          const linkVal = newsUrl || n.querySelector('link')?.getAttribute('href') || n.querySelector('link')?.textContent || '#';
+          const srcVal = approxTraffic ? `🔥 Google Trends (${approxTraffic})` : (n.querySelector('source')?.textContent || n.querySelector('author name')?.textContent || 'Live Feed');
+          return {
+            id: 'rss_' + Date.now() + '_' + i,
+            title: finalTitle,
+            source: srcVal,
+            time: formatShortTime(rawDate),
+            ts: isNaN(ts) ? 0 : ts,
+            url: linkVal.trim(),
+            desc: ''
+          };
+        });
+        items.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+        return items.slice(0, limit);
       }
     }
   } catch (e) {}
@@ -2046,14 +2060,20 @@ async function fetchRssItems(rssUrl, limit = 8) {
     if (r2.ok) {
       const data = await r2.json();
       if (data.status === 'ok' && data.items) {
-        return data.items.slice(0, limit).map((it, i) => ({
-          id: 'r2j_' + Date.now() + '_' + i,
-          title: (it.title || '').replace(/ - [^-]+$/, '').trim(),
-          source: it.author || data.feed?.title || 'Google News',
-          time: formatShortTime(it.pubDate),
-          url: it.link || '#',
-          desc: ''
-        }));
+        const items = data.items.map((it, i) => {
+          const ts = it.pubDate ? new Date(it.pubDate).getTime() : 0;
+          return {
+            id: 'r2j_' + Date.now() + '_' + i,
+            title: (it.title || '').replace(/ - [^-]+$/, '').trim(),
+            source: it.author || data.feed?.title || 'Google News',
+            time: formatShortTime(it.pubDate),
+            ts: isNaN(ts) ? 0 : ts,
+            url: it.link || '#',
+            desc: ''
+          };
+        });
+        items.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+        return items.slice(0, limit);
       }
     }
   } catch (e) {}
@@ -2061,11 +2081,14 @@ async function fetchRssItems(rssUrl, limit = 8) {
 }
 
 function formatShortTime(dateStr) {
-  if (!dateStr) return 'Today';
+  if (!dateStr) return 'Live';
   try {
     const d = new Date(dateStr);
-    return d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Cairo' });
-  } catch { return 'Today'; }
+    if (isNaN(d.getTime())) return 'Live';
+    const dt = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Africa/Cairo' });
+    const tm = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Cairo' });
+    return `${dt} • ${tm}`;
+  } catch { return 'Live'; }
 }
 
 async function fetchLiveNews() {
@@ -2085,8 +2108,8 @@ async function fetchLiveNews() {
   }
   if (egypt.length) state.news.egypt = egypt;
 
-  // 2. Arab World Politics & Major Events
-  let arab = await fetchRssItems('https://news.google.com/rss/search?q=الشرق+الأوسط+OR+العالم+العربي+OR+السعودية+OR+الإمارات&hl=ar&gl=EG&ceid=EG:ar', 8);
+  // 2. Arab World Politics & Major Events (strictly last 2 days)
+  let arab = await fetchRssItems('https://news.google.com/rss/search?q=(الشرق+الأوسط+OR+العالم+العربي+OR+السعودية+OR+الإمارات)+when:2d&hl=ar&gl=EG&ceid=EG:ar', 8);
   if (arab.length) state.news.arab = arab;
 
   // 3. USA & Major Powers
@@ -2109,9 +2132,13 @@ async function fetchLiveNews() {
   }
   if (usa.length) state.news.usa = usa;
 
-  // 4. Trends & Catchy Stories
-  const trends = await fetchRssItems('https://news.google.com/rss/search?q=تريند+مصر+OR+viral+world+trending&hl=ar&gl=EG&ceid=EG:ar', 8);
-  if (trends.length) state.news.trends = trends;
+  // 4. Trends & Catchy Stories (Real-time Google Trends Egypt RSS + strict last-24h viral news)
+  const [egTrends, freshTrendsNews] = await Promise.all([
+    fetchRssItems('https://trends.google.com/trending/rss?geo=EG', 6),
+    fetchRssItems('https://news.google.com/rss/search?q=(تريند+OR+الأكثر+تداولا+OR+يتصدر+التريند)+when:2d&hl=ar&gl=EG&ceid=EG:ar', 6)
+  ]);
+  const combinedTrends = [...egTrends, ...freshTrendsNews];
+  if (combinedTrends.length) state.news.trends = combinedTrends;
 }
 
 function getCairoCompactDate(offsetDays = 0) {
