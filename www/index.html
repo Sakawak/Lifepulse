@@ -849,7 +849,7 @@
             <strong>Google Gemini API</strong>
             <a href="https://aistudio.google.com/apikey" target="_blank" class="badge badge-blue" style="text-decoration:none;">Get Free Key ↗</a>
           </div>
-          <div style="font-size:12px; color:var(--text-muted);">Model: <code>gemini-2.5-flash</code> / <code>gemini-2.0-flash</code></div>
+          <div style="font-size:12px; color:var(--text-muted);">Model: <code>Auto-Discover Active Flash/Pro Model</code></div>
           <div class="api-row">
             <input type="password" id="key-gemini" placeholder="AIzaSy..." />
             <button class="btn btn-primary btn-sm" onclick="saveKey('gemini')">Save</button>
@@ -863,7 +863,7 @@
             <strong>Groq API (Ultra-Fast Free Tier)</strong>
             <a href="https://console.groq.com/keys" target="_blank" class="badge badge-blue" style="text-decoration:none;">Get Free Key ↗</a>
           </div>
-          <div style="font-size:12px; color:var(--text-muted);">Model: <code>llama-3.3-70b-versatile</code></div>
+          <div style="font-size:12px; color:var(--text-muted);">Model: <code>Auto-Discover Active Chat Model</code></div>
           <div class="api-row">
             <input type="password" id="key-groq" placeholder="gsk_..." />
             <button class="btn btn-primary btn-sm" onclick="saveKey('groq')">Save</button>
@@ -1030,6 +1030,10 @@
 const STORAGE_KEY = 'lifepulse_v1_state';
 
 const DEFAULT_STATE = {
+  activeModels: {
+    gemini: '',
+    groq: ''
+  },
   apiKeys: {
     gemini: '',
     groq: '',
@@ -1133,6 +1137,7 @@ function loadState() {
     return {
       ...DEFAULT_STATE,
       ...parsed,
+      activeModels: { ...DEFAULT_STATE.activeModels, ...(parsed.activeModels || {}) },
       apiKeys: { ...DEFAULT_STATE.apiKeys, ...(parsed.apiKeys || {}) },
       news: { ...DEFAULT_STATE.news, ...(parsed.news || {}) }
     };
@@ -1845,6 +1850,69 @@ function saveKey(k) {
   if (val) testKey(k);
 }
 
+
+async function discoverGeminiModels(key) {
+  const fallback = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-pro'];
+  try {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+    if (!r.ok) return fallback;
+    const d = await r.json();
+    const exclude = ['embedding', 'aqa', 'imagen', 'veo', 'tts', 'audio', 'robotics', 'computer-use', '2.0-flash', '1.0', '1.5'];
+    const valid = (d.models || [])
+      .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+      .map(m => (m.name || '').replace(/^models\//, ''))
+      .filter(name => name.includes('gemini') && !exclude.some(ex => name.toLowerCase().includes(ex)));
+
+    if (!valid.length) return fallback;
+    const score = name => {
+      let s = 0;
+      if (name.includes('flash')) s += 50;
+      if (name.includes('2.5')) s += 30;
+      if (name.includes('3')) s += 35;
+      if (name.includes('lite')) s -= 5;
+      if (name.includes('exp') || name.includes('preview') || name.includes('thinking')) s -= 10;
+      return s;
+    };
+    valid.sort((a, b) => score(b) - score(a));
+    return [...new Set([...valid.slice(0, 5), ...fallback])];
+  } catch (e) {
+    return fallback;
+  }
+}
+
+async function discoverGroqModels(key) {
+  const fallback = ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant', 'qwen/qwen3-32b', 'meta-llama/llama-4-scout-17b-16e-instruct'];
+  try {
+    const r = await fetch('https://api.groq.com/openai/v1/models', {
+      headers: { 'Authorization': 'Bearer ' + key }
+    });
+    if (!r.ok) return fallback;
+    const d = await r.json();
+    const exclude = ['whisper', 'tts', 'guard', 'safeguard', 'playai', 'orpheus', 'allam', 'vision', 'compound'];
+    const valid = (d.data || [])
+      .map(m => m.id || '')
+      .filter(id => id && !exclude.some(ex => id.toLowerCase().includes(ex)));
+
+    if (!valid.length) return fallback;
+    const score = id => {
+      const l = id.toLowerCase();
+      let s = 0;
+      if (l.includes('llama-4')) s += 60;
+      if (l.includes('llama-3.3')) s += 55;
+      if (l.includes('llama-3.1-8b')) s += 45;
+      if (l.includes('qwen')) s += 40;
+      if (l.includes('gpt-oss')) s += 38;
+      if (l.includes('deepseek')) s += 35;
+      if (l.includes('llama')) s += 20;
+      return s;
+    };
+    valid.sort((a, b) => score(b) - score(a));
+    return [...new Set([...valid.slice(0, 5), ...fallback])];
+  } catch (e) {
+    return fallback;
+  }
+}
+
 async function testKey(k) {
   const val = (document.getElementById('key-' + k)?.value || state.apiKeys[k] || '').trim();
   if (!val) {
@@ -1859,27 +1927,44 @@ async function testKey(k) {
   let detail = '';
   try {
     if (k === 'gemini') {
-      const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+      setKeyStatus(k, 'warn', '⏳ Auto-discovering active Gemini models...');
+      const models = await discoverGeminiModels(val);
       for (const m of models) {
         const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(val)}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents: [{ parts: [{ text: 'Reply with OK' }] }] })
+          body: JSON.stringify({ contents: [{ parts: [{ text: 'Reply OK' }] }] })
         });
-        if (r.ok) { ok = true; detail = `Working (${m})`; break; }
+        if (r.ok) {
+          ok = true;
+          state.activeModels = state.activeModels || {};
+          state.activeModels.gemini = m;
+          detail = `Working (${m})`;
+          break;
+        }
         const errJson = await r.json().catch(() => ({}));
-        detail = `HTTP ${r.status}: ${errJson.error?.message?.slice(0, 70) || r.statusText}`;
+        detail = `[${m}] HTTP ${r.status}: ${errJson.error?.message?.slice(0, 65) || r.statusText}`;
+        if (r.status === 400 || r.status === 401 || r.status === 403) break;
       }
     } else if (k === 'groq') {
-      const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + val },
-        body: JSON.stringify({ model: 'llama-3.3-70b-versatile', messages: [{ role: 'user', content: 'OK' }], max_tokens: 5 })
-      });
-      if (r.ok) { ok = true; detail = 'Working (llama-3.3-70b)'; }
-      else {
+      setKeyStatus(k, 'warn', '⏳ Auto-discovering active Groq models...');
+      const models = await discoverGroqModels(val);
+      for (const m of models) {
+        const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + val },
+          body: JSON.stringify({ model: m, messages: [{ role: 'user', content: 'OK' }], max_tokens: 5 })
+        });
+        if (r.ok) {
+          ok = true;
+          state.activeModels = state.activeModels || {};
+          state.activeModels.groq = m;
+          detail = `Working (${m})`;
+          break;
+        }
         const errJson = await r.json().catch(() => ({}));
-        detail = `HTTP ${r.status}: ${errJson.error?.message?.slice(0, 70) || r.statusText}`;
+        detail = `[${m}] HTTP ${r.status}: ${errJson.error?.message?.slice(0, 65) || r.statusText}`;
+        if (r.status === 401 || r.status === 403) break;
       }
     } else if (k === 'openrouter') {
       const r = await fetch('https://openrouter.ai/api/v1/auth/key', {
@@ -2189,8 +2274,9 @@ async function callAi(promptText) {
   const errors = [];
 
   if (gemini) {
-    const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
-    for (const model of models) {
+    const cached = state.activeModels?.gemini;
+    const models = cached ? [cached, ...(await discoverGeminiModels(gemini)).filter(m => m !== cached)] : await discoverGeminiModels(gemini);
+    for (const model of models.slice(0, 3)) {
       try {
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(gemini)}`, {
           method: 'POST',
@@ -2200,10 +2286,16 @@ async function callAi(promptText) {
         if (res.ok) {
           const d = await res.json();
           const out = d.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (out) return out;
+          if (out) {
+            state.activeModels = state.activeModels || {};
+            state.activeModels.gemini = model;
+            saveState();
+            return out;
+          }
         } else {
           const err = await res.json().catch(() => ({}));
           errors.push(`Gemini (${model}): HTTP ${res.status} ${err.error?.message?.slice(0, 60) || ''}`);
+          if (res.status === 401 || res.status === 403) break;
         }
       } catch (e) {
         errors.push(`Gemini (${model}): ${e.message}`);
@@ -2212,25 +2304,35 @@ async function callAi(promptText) {
   }
 
   if (groq) {
-    try {
-      const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + groq },
-        body: JSON.stringify({
-          model: 'llama-3.3-70b-versatile',
-          messages: [{ role: 'user', content: promptText }]
-        })
-      });
-      if (res.ok) {
-        const d = await res.json();
-        const out = d.choices?.[0]?.message?.content;
-        if (out) return out;
-      } else {
-        const err = await res.json().catch(() => ({}));
-        errors.push(`Groq: HTTP ${res.status} ${err.error?.message?.slice(0, 60) || ''}`);
+    const cached = state.activeModels?.groq;
+    const models = cached ? [cached, ...(await discoverGroqModels(groq)).filter(m => m !== cached)] : await discoverGroqModels(groq);
+    for (const model of models.slice(0, 3)) {
+      try {
+        const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + groq },
+          body: JSON.stringify({
+            model,
+            messages: [{ role: 'user', content: promptText }]
+          })
+        });
+        if (res.ok) {
+          const d = await res.json();
+          const out = d.choices?.[0]?.message?.content;
+          if (out) {
+            state.activeModels = state.activeModels || {};
+            state.activeModels.groq = model;
+            saveState();
+            return out;
+          }
+        } else {
+          const err = await res.json().catch(() => ({}));
+          errors.push(`Groq (${model}): HTTP ${res.status} ${err.error?.message?.slice(0, 60) || ''}`);
+          if (res.status === 401 || res.status === 403) break;
+        }
+      } catch (e) {
+        errors.push(`Groq (${model}): ${e.message}`);
       }
-    } catch (e) {
-      errors.push(`Groq: ${e.message}`);
     }
   }
 
@@ -2298,7 +2400,9 @@ async function callSpecificAi(provider, promptText) {
   if (!key) return null;
   try {
     if (provider === 'gemini') {
-      for (const model of ['gemini-2.5-flash', 'gemini-2.0-flash']) {
+      const cached = state.activeModels?.gemini;
+      const models = cached ? [cached, ...(await discoverGeminiModels(key)).filter(m => m !== cached)] : await discoverGeminiModels(key);
+      for (const model of models.slice(0, 3)) {
         const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -2307,19 +2411,33 @@ async function callSpecificAi(provider, promptText) {
         if (r.ok) {
           const d = await r.json();
           const out = d.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (out) return { provider: 'Gemini', text: out };
+          if (out) {
+            state.activeModels = state.activeModels || {};
+            state.activeModels.gemini = model;
+            saveState();
+            return { provider: `Gemini (${model})`, text: out };
+          }
         }
       }
     } else if (provider === 'groq') {
-      const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
-        body: JSON.stringify({ model: 'llama-3.3-70b-versatile', messages: [{ role: 'user', content: promptText }] })
-      });
-      if (r.ok) {
-        const d = await r.json();
-        const out = d.choices?.[0]?.message?.content;
-        if (out) return { provider: 'Groq', text: out };
+      const cached = state.activeModels?.groq;
+      const models = cached ? [cached, ...(await discoverGroqModels(key)).filter(m => m !== cached)] : await discoverGroqModels(key);
+      for (const model of models.slice(0, 3)) {
+        const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+          body: JSON.stringify({ model, messages: [{ role: 'user', content: promptText }] })
+        });
+        if (r.ok) {
+          const d = await r.json();
+          const out = d.choices?.[0]?.message?.content;
+          if (out) {
+            state.activeModels = state.activeModels || {};
+            state.activeModels.groq = model;
+            saveState();
+            return { provider: `Groq (${model})`, text: out };
+          }
+        }
       }
     } else if (provider === 'openrouter') {
       const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
