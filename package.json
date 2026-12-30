@@ -1,0 +1,20 @@
+{
+  "name": "lifepulse-app",
+  "version": "1.1.0",
+  "description": "LifePulse - Personal Productivity, Live News, Football, Life Academy & Native Notifications Android App",
+  "main": "www/index.html",
+  "scripts": {
+    "sync": "npx cap sync android",
+    "assets": "npx capacitor-assets generate --android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/local-notifications": "^6.1.0",
+    "@capacitor/splash-screen": "^6.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^6.1.2"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "appId": "com.sakawak.lifepulse",
+  "appName": "LifePulse",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#F0F9FF"
+  },
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    },
+    "SplashScreen": {
+      "launchShowDuration": 1600,
+      "backgroundColor": "#F0F9FF",
+      "androidScaleType": "CENTER_CROP",
+      "showSpinner": false
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_icon_config_sample",
+      "iconColor": "#0EA5E9",
+      "sound": "default"
+    }
+  }
+}
