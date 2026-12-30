@@ -441,6 +441,7 @@
 
     .nav-btn {
       flex: 1;
+      min-width: 0;
       background: none;
       border: none;
       display: flex;
@@ -448,13 +449,13 @@
       align-items: center;
       gap: 3px;
       color: var(--text-light);
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 700;
       cursor: pointer;
-      padding: 4px 2px;
+      padding: 4px 1px;
       border-radius: 10px;
     }
-    .nav-btn .nav-icon { font-size: 19px; line-height: 1; }
+    .nav-btn .nav-icon { font-size: 18px; line-height: 1; }
     .nav-btn.active { color: var(--primary); background: var(--ice-bg); }
 
     /* Floating AI Button */
@@ -725,29 +726,63 @@
       </div>
     </section>
 
-    <!-- 3. NEWS & FOOTBALL VIEW -->
+    <!-- 3. NEWS VIEW -->
     <section id="view-news" class="view">
       <div class="pill-row">
         <button class="pill active" data-news="egypt" onclick="selectNewsTab('egypt')">🇪🇬 Egypt</button>
         <button class="pill" data-news="arab" onclick="selectNewsTab('arab')">🌍 Arab World</button>
         <button class="pill" data-news="usa" onclick="selectNewsTab('usa')">🇺🇸 USA & Major Powers</button>
         <button class="pill" data-news="trends" onclick="selectNewsTab('trends')">🔥 Trends & Catchy</button>
-        <button class="pill" data-news="football" onclick="selectNewsTab('football')">⚽ Football Matches</button>
       </div>
 
       <div id="newsContainer"></div>
     </section>
 
-    <!-- 4. LIFE ACADEMY (NON-TECHNICAL LEARNING) VIEW -->
-    <section id="view-learn" class="view">
-      <div class="card" style="background: var(--ice-bg); border-color: var(--ice-border); padding: 12px 14px;">
+    <!-- 3B. STANDALONE FOOTBALL MATCHES VIEW -->
+    <section id="view-football" class="view">
+      <div class="card" style="background: linear-gradient(135deg, #E0F2FE 0%, #FFFFFF 100%); border-color: var(--ice-border); padding: 12px 14px;">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
           <div>
-            <div style="font-weight:800; font-size:14px; color:#0369A1;">🧠 Non-Technical Life Growth Hub</div>
-            <div style="font-size:12px; color:var(--text-muted);">Thinking • Time Management • Learning How to Learn • Leadership • Success</div>
+            <div style="font-weight:800; font-size:15px; color:#0369A1;">⚽ Football Matches Hub</div>
+            <div style="font-size:12px; color:var(--text-muted);">Live fixtures & scores in Cairo Time (EET)</div>
           </div>
-          <button class="btn btn-primary btn-sm" onclick="aiDiscoverCourses()">✨ AI Fresh Courses</button>
+          <button class="btn btn-primary btn-sm" onclick="refreshFootballOnly()">🔄 Update Matches</button>
         </div>
+      </div>
+
+      <div class="pill-row" style="margin-bottom:8px;">
+        <button class="pill active" id="fbrange-today" onclick="setFootballRange('today')">📅 Today's Matches</button>
+        <button class="pill" id="fbrange-week" onclick="setFootballRange('week')">🗓️ Next 7 Days</button>
+      </div>
+
+      <div class="pill-row" id="leagueFilterRow">
+        <button class="pill active" data-league="ALL" onclick="selectLeagueFilter('ALL')">All Leagues</button>
+        <button class="pill" data-league="Egyptian Premier League" onclick="selectLeagueFilter('Egyptian Premier League')">🇪🇬 Egypt</button>
+        <button class="pill" data-league="CAF Champions League" onclick="selectLeagueFilter('CAF Champions League')">🌍 CAF</button>
+        <button class="pill" data-league="Saudi Pro League" onclick="selectLeagueFilter('Saudi Pro League')">🇸🇦 Saudi</button>
+        <button class="pill" data-league="UEFA Champions League" onclick="selectLeagueFilter('UEFA Champions League')">🏆 UCL</button>
+        <button class="pill" data-league="Premier League" onclick="selectLeagueFilter('Premier League')">🏴 EPL</button>
+        <button class="pill" data-league="La Liga" onclick="selectLeagueFilter('La Liga')">🇪🇸 La Liga</button>
+        <button class="pill" data-league="AFCON & National Teams" onclick="selectLeagueFilter('AFCON & National Teams')">🌍 National Teams</button>
+      </div>
+
+      <div id="footballContainer"></div>
+    </section>
+
+    <!-- 4. LIFE ACADEMY (NON-TECHNICAL LEARNING) VIEW -->
+    <section id="view-learn" class="view">
+      <div class="card" style="background: linear-gradient(135deg, #E0F2FE 0%, #FFFFFF 100%); border-color: var(--ice-border); padding: 14px;">
+        <div style="font-weight:800; font-size:15px; color:#0369A1; margin-bottom:4px;">🧠 Life Academy — 3-AI Research Engine</div>
+        <div style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">استخدم الـ 3 AI مع بعض (Gemini + Groq + OpenRouter) للبحث عن كورسات مجانية، تلخيص كتب، وفيديوهات دروس أونلاين والزيتونة و TEDx</div>
+        <div style="display:grid; gap:8px;">
+          <input type="text" id="academyAiTopic" placeholder="اكتب موضوع أو اسم كتاب (مثلاً: التفكير النقدي، العادات الذرية، إدارة الوقت، فن الإقناع)..." />
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" onclick="multiAiFindCourses()">🎓 3-AI Free Courses</button>
+            <button class="btn btn-soft btn-sm" onclick="multiAiSummarizeBook()">📚 3-AI Book Summary</button>
+            <button class="btn btn-outline btn-sm" onclick="multiAiCurateVideos()">▶️ 3-AI YouTube/TEDx</button>
+          </div>
+        </div>
+        <div id="multiAiStatus" style="font-size:11.5px; color:#0369A1; font-weight:700; margin-top:8px; display:none;"></div>
       </div>
 
       <div class="pill-row">
@@ -805,7 +840,10 @@
 
       <!-- AI APIs -->
       <div class="card">
-        <div class="card-title" style="margin-bottom:10px;">🤖 AI Assistants (Summaries & Fresh Life Courses)</div>
+        <div class="card-header" style="margin-bottom:10px;">
+          <div class="card-title">🤖 AI Assistants (Summaries & Courses)</div>
+          <button class="btn btn-primary btn-sm" onclick="testAllSavedKeys()">🧪 Test All Saved</button>
+        </div>
         <div class="api-card">
           <div class="api-card-top">
             <strong>Google Gemini API</strong>
@@ -815,7 +853,9 @@
           <div class="api-row">
             <input type="password" id="key-gemini" placeholder="AIzaSy..." />
             <button class="btn btn-primary btn-sm" onclick="saveKey('gemini')">Save</button>
+            <button class="btn btn-soft btn-sm" onclick="testKey('gemini')">Test</button>
           </div>
+          <div id="status-gemini" style="font-size:11.5px; margin-top:6px; font-weight:700; color:var(--text-light);">⚪ Not configured</div>
         </div>
 
         <div class="api-card">
@@ -827,7 +867,9 @@
           <div class="api-row">
             <input type="password" id="key-groq" placeholder="gsk_..." />
             <button class="btn btn-primary btn-sm" onclick="saveKey('groq')">Save</button>
+            <button class="btn btn-soft btn-sm" onclick="testKey('groq')">Test</button>
           </div>
+          <div id="status-groq" style="font-size:11.5px; margin-top:6px; font-weight:700; color:var(--text-light);">⚪ Not configured</div>
         </div>
 
         <div class="api-card">
@@ -838,7 +880,9 @@
           <div class="api-row">
             <input type="password" id="key-openrouter" placeholder="sk-or-..." />
             <button class="btn btn-primary btn-sm" onclick="saveKey('openrouter')">Save</button>
+            <button class="btn btn-soft btn-sm" onclick="testKey('openrouter')">Test</button>
           </div>
+          <div id="status-openrouter" style="font-size:11.5px; margin-top:6px; font-weight:700; color:var(--text-light);">⚪ Not configured</div>
         </div>
       </div>
 
@@ -854,7 +898,9 @@
           <div class="api-row">
             <input type="password" id="key-newsdata" placeholder="pub_..." />
             <button class="btn btn-primary btn-sm" onclick="saveKey('newsdata')">Save</button>
+            <button class="btn btn-soft btn-sm" onclick="testKey('newsdata')">Test</button>
           </div>
+          <div id="status-newsdata" style="font-size:11.5px; margin-top:6px; font-weight:700; color:var(--text-light);">⚪ Not configured</div>
         </div>
 
         <div class="api-card">
@@ -865,7 +911,9 @@
           <div class="api-row">
             <input type="password" id="key-gnews" placeholder="GNews API token..." />
             <button class="btn btn-primary btn-sm" onclick="saveKey('gnews')">Save</button>
+            <button class="btn btn-soft btn-sm" onclick="testKey('gnews')">Test</button>
           </div>
+          <div id="status-gnews" style="font-size:11.5px; margin-top:6px; font-weight:700; color:var(--text-light);">⚪ Not configured</div>
         </div>
 
         <div class="api-card">
@@ -876,7 +924,9 @@
           <div class="api-row">
             <input type="password" id="key-newsapi" placeholder="NewsAPI key..." />
             <button class="btn btn-primary btn-sm" onclick="saveKey('newsapi')">Save</button>
+            <button class="btn btn-soft btn-sm" onclick="testKey('newsapi')">Test</button>
           </div>
+          <div id="status-newsapi" style="font-size:11.5px; margin-top:6px; font-weight:700; color:var(--text-light);">⚪ Not configured</div>
         </div>
 
         <div class="api-card">
@@ -887,7 +937,9 @@
           <div class="api-row">
             <input type="password" id="key-youtube" placeholder="AIzaSy..." />
             <button class="btn btn-primary btn-sm" onclick="saveKey('youtube')">Save</button>
+            <button class="btn btn-soft btn-sm" onclick="testKey('youtube')">Test</button>
           </div>
+          <div id="status-youtube" style="font-size:11.5px; margin-top:6px; font-weight:700; color:var(--text-light);">⚪ Not configured</div>
         </div>
 
         <div class="api-card">
@@ -898,7 +950,9 @@
           <div class="api-row">
             <input type="password" id="key-football" placeholder="X-Auth-Token..." />
             <button class="btn btn-primary btn-sm" onclick="saveKey('football')">Save</button>
+            <button class="btn btn-soft btn-sm" onclick="testKey('football')">Test</button>
           </div>
+          <div id="status-football" style="font-size:11.5px; margin-top:6px; font-weight:700; color:var(--text-light);">⚪ Not configured</div>
         </div>
       </div>
     </section>
@@ -918,6 +972,9 @@
     </button>
     <button class="nav-btn" data-view="news" onclick="switchView('news')">
       <span class="nav-icon">📰</span><span>News</span>
+    </button>
+    <button class="nav-btn" data-view="football" onclick="switchView('football')">
+      <span class="nav-icon">⚽</span><span>Matches</span>
     </button>
     <button class="nav-btn" data-view="learn" onclick="switchView('learn')">
       <span class="nav-icon">🎓</span><span>Academy</span>
@@ -1026,18 +1083,26 @@ const DEFAULT_STATE = {
     { id: 'm1', league: 'Live Football Ready', home: 'Tap Refresh 🔄', away: 'to load live fixtures', time: 'Cairo Time', status: 'ESPN Free API', date: todayStr() }
   ],
   courses: [
-    { id: 'c1', title: 'Learning How to Learn (تعلّم كيف تتعلم)', provider: 'Coursera • Deep Teaching Solutions', topic: 'Study & Memory', desc: 'أشهر كورس في العالم عن تقنيات الفهم السريع، التركيز (Focused vs Diffuse Mode)، والتخلص من التسويف باستخدام Pomodoro و Chunking.', url: 'https://www.coursera.org/learn/learning-how-to-learn', status: 'In Progress' },
+    { id: 'c1', title: 'Learning How to Learn (تعلّم كيف تتعلم)', provider: 'Coursera • Free Audit', topic: 'Study & Memory', desc: 'أشهر كورس في العالم عن تقنيات الفهم السريع، التركيز (Focused vs Diffuse Mode)، والتخلص من التسويف باستخدام Pomodoro و Chunking.', url: 'https://www.coursera.org/learn/learning-how-to-learn', status: 'In Progress' },
     { id: 'c2', title: 'Work Smarter, Not Harder: Time Management', provider: 'Coursera • UC Irvine', topic: 'Time Management', desc: 'إدارة الوقت بذكاء، ترتيب الأولويات، التخطيط الشخصي والمهني، والتغلب على تشتت الانتباه.', url: 'https://www.coursera.org/learn/work-smarter-not-harder', status: 'Want to Learn' },
-    { id: 'c3', title: 'The Science of Well-Being', provider: 'Yale University (Free)', topic: 'Habits & Success', desc: 'كيف تبني عادات إيجابية مستدامة وتعيد برمجة تفكيرك لزيادة الإنتاجية والرضا النفسي.', url: 'https://www.coursera.org/learn/the-science-of-well-being', status: 'Want to Learn' },
-    { id: 'c4', title: 'Successful Negotiation: Essential Strategies', provider: 'University of Michigan', topic: 'Management & Persuasion', desc: 'فن التفاوض والإقناع في الحياة والعمل، التخطيط قبل التفاوض، والوصول لاتفاقات مربحة.', url: 'https://www.coursera.org/learn/negotiation-skills', status: 'Want to Learn' },
-    { id: 'c5', title: 'Mindshift: Break Through Obstacles to Learning', provider: 'McMaster University', topic: 'Critical Thinking', desc: 'تطوير العقلية المرنة، اكتشاف نقاط قوتك الخفية، وتعلم مهارات جديدة في أي مرحلة عمرية.', url: 'https://www.coursera.org/learn/mindshift', status: 'Want to Learn' },
-    { id: 'c6', title: 'Think Again I: How to Understand Arguments', provider: 'Duke University', topic: 'Critical Thinking', desc: 'التفكير النقدي والتحليلي، كشف المغالطات المنطقية، واتخاذ قرارات سليمة مبنية على أدلة.', url: 'https://www.coursera.org/learn/understanding-arguments', status: 'Want to Learn' }
+    { id: 'c3', title: 'مهارات التفكير الناقد وحل المشكلات (مجاني)', provider: 'إدراك (Edraak)', topic: 'Critical Thinking', desc: 'كورس عربي مجاني ممتاز لتطوير التفكير التحليلي، تقييم الحجج، واتخاذ قرارات سليمة في الحياة والعمل.', url: 'https://www.edraak.org/programs/course/ctps-v1/', status: 'Want to Learn' },
+    { id: 'c4', title: 'The Science of Well-Being', provider: 'Yale University (Free)', topic: 'Habits & Success', desc: 'كيف تبني عادات إيجابية مستدامة وتعيد برمجة تفكيرك لزيادة الإنتاجية والرضا النفسي.', url: 'https://www.coursera.org/learn/the-science-of-well-being', status: 'Want to Learn' },
+    { id: 'c5', title: 'Successful Negotiation: Essential Strategies', provider: 'University of Michigan', topic: 'Management & Persuasion', desc: 'فن التفاوض والإقناع في الحياة والعمل، التخطيط قبل التفاوض، والوصول لاتفاقات مربحة.', url: 'https://www.coursera.org/learn/negotiation-skills', status: 'Want to Learn' },
+    { id: 'c6', title: 'Mindshift: Break Through Obstacles to Learning', provider: 'McMaster University', topic: 'Critical Thinking', desc: 'تطوير العقلية المرنة، اكتشاف نقاط قوتك الخفية، وتعلم مهارات جديدة في أي مرحلة عمرية.', url: 'https://www.coursera.org/learn/mindshift', status: 'Want to Learn' },
+    { id: 'c7', title: 'Think Again I: How to Understand Arguments', provider: 'Duke University', topic: 'Critical Thinking', desc: 'التفكير النقدي والتحليلي، كشف المغالطات المنطقية، واتخاذ قرارات سليمة مبنية على أدلة.', url: 'https://www.coursera.org/learn/understanding-arguments', status: 'Want to Learn' },
+    { id: 'c8', title: 'الذكاء العاطفي والقيادة الفعالة (مجاني)', provider: 'إدراك (Edraak)', topic: 'Leadership & EQ', desc: 'إدارة المشاعر، فهم الآخرين، وبناء علاقات مهنية وشخصية ناجحة.', url: 'https://www.edraak.org/programs/course/eq-v1/', status: 'Want to Learn' },
+    { id: 'c9', title: 'Introduction to Public Speaking', provider: 'University of Washington', topic: 'Communication', desc: 'فن الإلقاء والتحدث أمام الجمهور بثقة وتنظيم الأفكار بشكل مقنع.', url: 'https://www.coursera.org/learn/public-speaking', status: 'Want to Learn' },
+    { id: 'c10', title: 'Financial Markets & Personal Finance Basics', provider: 'Yale University (Free)', topic: 'Financial Literacy', desc: 'مبادئ التفكير المالي وإدارة المخاطر والاستثمار الشخصي بأسلوب مبسط.', url: 'https://www.coursera.org/learn/financial-markets-global', status: 'Want to Learn' }
   ],
   videos: [
-    { id: 'vid1', title: 'How to Study for Exams — Evidence-Based Revision Tips (Active Recall)', channel: 'Ali Abdaal', topic: 'Study Skills', url: 'https://www.youtube.com/results?search_query=Ali+Abdaal+Active+Recall+study' },
-    { id: 'vid2', title: 'ملخص كورس تعلّم كيف تتعلم (Learning How to Learn) — دروس أونلاين', channel: 'دروس أونلاين', topic: 'Learning', url: 'https://www.youtube.com/results?search_query=تعلم+كيف+تتعلم+دروس+اونلاين', rtl: true },
-    { id: 'vid3', title: 'The Eisenhower Matrix: How to Manage Your Time Effectively', channel: 'Thomas Frank', topic: 'Time Management', url: 'https://www.youtube.com/results?search_query=Eisenhower+Matrix+Thomas+Frank' },
-    { id: 'vid4', title: 'ملخص كتاب العادات الذرية (Atomic Habits) — علي محمد علي', channel: 'علي محمد علي', topic: 'Habits & Success', url: 'https://www.youtube.com/results?search_query=ملخص+كتاب+العادات+الذرية+علي+محمد+علي', rtl: true }
+    { id: 'vid1', title: 'ملخص كورس تعلّم كيف تتعلم (Learning How to Learn) — أحمد أبو زيد', channel: 'دروس أونلاين', topic: 'دروس أونلاين', url: 'https://www.youtube.com/results?search_query=تعلم+كيف+تتعلم+دروس+اونلاين', rtl: true },
+    { id: 'vid2', title: 'كيف تنظم وقتك وتنجز ضعف مهامك؟ — سلسلة الإنتاجية', channel: 'دروس أونلاين', topic: 'دروس أونلاين', url: 'https://www.youtube.com/results?search_query=تنظيم+الوقت+دروس+اونلاين', rtl: true },
+    { id: 'vid3', title: 'الزيتونة: ملخص كتاب العادات الذرية (Atomic Habits)', channel: 'الزيتونة (El Zaytona)', topic: 'الزيتونة', url: 'https://www.youtube.com/results?search_query=الزيتونة+العادات+الذرية', rtl: true },
+    { id: 'vid4', title: 'الزيتونة: ملخص كتاب التفكير السريع والبطيء (Thinking Fast & Slow)', channel: 'الزيتونة (El Zaytona)', topic: 'الزيتونة', url: 'https://www.youtube.com/results?search_query=الزيتونة+التفكير+السريع+والبطيء', rtl: true },
+    { id: 'vid5', title: 'Inside the mind of a master procrastinator — Tim Urban', channel: 'TEDx / TED', topic: 'TEDx', url: 'https://www.youtube.com/results?search_query=Tim+Urban+Inside+the+mind+of+a+master+procrastinator+TED' },
+    { id: 'vid6', title: 'The first 20 hours — how to learn anything | Josh Kaufman', channel: 'TEDx Talks', topic: 'TEDx', url: 'https://www.youtube.com/results?search_query=Josh+Kaufman+The+first+20+hours+TEDx' },
+    { id: 'vid7', title: 'ملخص كتاب العمل العميق (Deep Work) — أخضر / دوباميكافين', channel: 'أخضر • دوباميكافين', topic: 'ملخصات كتب', url: 'https://www.youtube.com/results?search_query=ملخص+كتاب+العمل+العميق+اخضر+دوباميكافين', rtl: true },
+    { id: 'vid8', title: 'How to Study for Exams — Evidence-Based Active Recall', channel: 'Ali Abdaal', topic: 'Global', url: 'https://www.youtube.com/results?search_query=Ali+Abdaal+Active+Recall+study' }
   ],
   books: [
     { id: 'b1', title: 'Atomic Habits (العادات الذرية)', author: 'James Clear', topic: 'Habits & Success', desc: 'نظام عملي لبناء عادات جيدة بنسبة تحسن 1% يومياً والتخلص من العادات السلبية.', url: 'https://books.google.com/books?q=Atomic+Habits+James+Clear' },
@@ -1079,7 +1144,9 @@ function loadState() {
 let state = loadState();
 let currentNewsTab = 'egypt';
 let footballRange = 'today';
+let footballLeagueFilter = 'ALL';
 let currentLearnTab = 'courses';
+let videoChannelFilter = 'ALL';
 let activeFolderId = state.folders[0]?.id || 'f_think';
 let dailyHackIdx = 0;
 let calDate = new Date();
@@ -1119,6 +1186,7 @@ function switchView(viewId) {
   if (viewId === 'home') renderHome();
   if (viewId === 'tasks') { renderTasks(); renderCalendar(); }
   if (viewId === 'news') renderNews();
+  if (viewId === 'football') renderFootball();
   if (viewId === 'learn') renderLearn();
   if (viewId === 'vault') renderVault();
   if (viewId === 'apis') renderApiKeys();
@@ -1126,10 +1194,7 @@ function switchView(viewId) {
 }
 
 function openFootballTab() {
-  currentNewsTab = 'football';
-  switchView('news');
-  document.querySelectorAll('[data-news]').forEach(p => p.classList.toggle('active', p.dataset.news === 'football'));
-  renderNews();
+  switchView('football');
 }
 
 function switchTaskSub(sub) {
@@ -1462,43 +1527,63 @@ function renderCalendar() {
   document.getElementById('calEventsList').innerHTML = listHtml || '<div style="color:var(--text-light); font-size:13px;">No events or tasks on this day.</div>';
 }
 
-// ======================== RENDER NEWS & FOOTBALL ========================
+// ======================== RENDER STANDALONE FOOTBALL ========================
+function selectLeagueFilter(lg) {
+  footballLeagueFilter = lg;
+  document.querySelectorAll('[data-league]').forEach(p => p.classList.toggle('active', p.dataset.league === lg));
+  renderFootball();
+}
+
+async function refreshFootballOnly() {
+  showToast('⚽ Updating live football fixtures...');
+  await fetchLiveFootball();
+  saveState();
+  renderFootball();
+  renderHome();
+  showToast('✅ Matches updated!');
+}
+
+function renderFootball() {
+  const box = document.getElementById('footballContainer');
+  if (!box) return;
+  document.getElementById('fbrange-today')?.classList.toggle('active', footballRange === 'today');
+  document.getElementById('fbrange-week')?.classList.toggle('active', footballRange === 'week');
+
+  const filtered = footballLeagueFilter === 'ALL'
+    ? (state.football || [])
+    : (state.football || []).filter(m => m.league === footballLeagueFilter);
+
+  box.innerHTML = filtered.length ? filtered.map(m => `
+    <div class="match-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; gap:6px; flex-wrap:wrap;">
+        <span class="badge badge-blue">⚽ ${esc(m.league)}</span>
+        <span style="font-weight:700; color:var(--text-muted);">${esc(m.time)}</span>
+      </div>
+      <div class="match-teams">
+        <span style="flex:1;">${esc(m.home)}</span>
+        <span class="match-score">${esc(m.status)}</span>
+        <span style="flex:1; text-align:right;">${esc(m.away)}</span>
+      </div>
+      <div class="feed-actions">
+        <button class="btn btn-soft btn-sm" onclick='addMatchToCalendar(${JSON.stringify(m.home)}, ${JSON.stringify(m.away)}, ${JSON.stringify(m.league)}, ${JSON.stringify(m.rawTime || "20:00")}, ${JSON.stringify(m.date || todayStr())})'>📅 + Calendar</button>
+        <button class="btn btn-outline btn-sm" onclick='openSaveModal(${JSON.stringify({type:"Match", title: m.home + " vs " + m.away + " (" + m.league + ")", note: m.time + " - " + m.status, url:""})})'>📁 Save</button>
+      </div>
+    </div>
+  `).join('') : `
+    <div class="card" style="text-align:center; padding:20px;">
+      <div style="font-weight:700; margin-bottom:6px;">⚽ لا توجد مباريات في الفلتر المختار حالياً</div>
+      <div style="font-size:12.5px; color:var(--text-muted); margin-bottom:10px;">جرب اختيار <b>All Leagues</b> أو <b>Next 7 Days</b> لعرض مباريات الأسبوع القادم.</div>
+      <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn btn-soft btn-sm" onclick="selectLeagueFilter('ALL')">All Leagues</button>
+        <button class="btn btn-primary btn-sm" onclick="setFootballRange('week')">🗓️ Next 7 Days</button>
+      </div>
+    </div>
+  `;
+}
+
+// ======================== RENDER NEWS ========================
 function renderNews() {
   const box = document.getElementById('newsContainer');
-  if (currentNewsTab === 'football') {
-    const toggleHtml = `
-      <div style="display:flex; gap:8px; margin-bottom:12px;">
-        <button class="pill ${footballRange === 'today' ? 'active' : ''}" onclick="setFootballRange('today')">📅 Today's Matches</button>
-        <button class="pill ${footballRange === 'week' ? 'active' : ''}" onclick="setFootballRange('week')">🗓️ Next 7 Days</button>
-      </div>
-    `;
-    const matchesHtml = state.football.length ? state.football.map(m => `
-      <div class="match-card">
-        <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; gap:6px; flex-wrap:wrap;">
-          <span class="badge badge-blue">⚽ ${esc(m.league)}</span>
-          <span style="font-weight:700; color:var(--text-muted);">${esc(m.time)}</span>
-        </div>
-        <div class="match-teams">
-          <span style="flex:1;">${esc(m.home)}</span>
-          <span class="match-score">${esc(m.status)}</span>
-          <span style="flex:1; text-align:right;">${esc(m.away)}</span>
-        </div>
-        <div class="feed-actions">
-          <button class="btn btn-soft btn-sm" onclick='addMatchToCalendar(${JSON.stringify(m.home)}, ${JSON.stringify(m.away)}, ${JSON.stringify(m.league)}, ${JSON.stringify(m.rawTime || "20:00")}, ${JSON.stringify(m.date || todayStr())})'>📅 + Calendar</button>
-          <button class="btn btn-outline btn-sm" onclick='openSaveModal(${JSON.stringify({type:"Match", title: m.home + " vs " + m.away + " (" + m.league + ")", note: m.time + " - " + m.status, url:""})})'>📁 Save</button>
-        </div>
-      </div>
-    `).join('') : `
-      <div class="card" style="text-align:center; padding:20px;">
-        <div style="font-weight:700; margin-bottom:6px;">⚽ لا توجد مباريات كبرى في البطولات المختارة حالياً</div>
-        <div style="font-size:12.5px; color:var(--text-muted); margin-bottom:10px;">جرب الضغط على <b>Next 7 Days</b> لعرض مباريات الأسبوع القادم.</div>
-        <button class="btn btn-primary btn-sm" onclick="setFootballRange('week')">🗓️ عرض مباريات الأسبوع</button>
-      </div>
-    `;
-    box.innerHTML = toggleHtml + matchesHtml;
-    return;
-  }
-
   const list = state.news[currentNewsTab] || [];
   box.innerHTML = list.length ? list.map(n => `
     <div class="feed-item">
@@ -1539,7 +1624,19 @@ function renderLearn() {
       </div>
     `).join('');
   } else if (currentLearnTab === 'videos') {
-    box.innerHTML = state.videos.map(v => `
+    const chFilterHtml = `
+      <div class="pill-row" style="margin-bottom:10px;">
+        <button class="pill ${videoChannelFilter === 'ALL' ? 'active' : ''}" onclick="videoChannelFilter='ALL'; renderLearn();">الكل</button>
+        <button class="pill ${videoChannelFilter === 'دروس أونلاين' ? 'active' : ''}" onclick="videoChannelFilter='دروس أونلاين'; renderLearn();">🎓 دروس أونلاين</button>
+        <button class="pill ${videoChannelFilter === 'الزيتونة' ? 'active' : ''}" onclick="videoChannelFilter='الزيتونة'; renderLearn();">🫒 الزيتونة</button>
+        <button class="pill ${videoChannelFilter === 'TEDx' ? 'active' : ''}" onclick="videoChannelFilter='TEDx'; renderLearn();">🎤 TEDx</button>
+        <button class="pill ${videoChannelFilter === 'ملخصات كتب' ? 'active' : ''}" onclick="videoChannelFilter='ملخصات كتب'; renderLearn();">📚 أخضر/دوباميكافين</button>
+      </div>
+    `;
+    const filteredVids = videoChannelFilter === 'ALL'
+      ? state.videos
+      : state.videos.filter(v => (v.topic || '').includes(videoChannelFilter) || (v.channel || '').includes(videoChannelFilter));
+    box.innerHTML = chFilterHtml + filteredVids.map(v => `
       <div class="feed-item">
         <div class="feed-meta">
           <span class="badge badge-red">▶ YouTube</span>
@@ -1717,19 +1814,123 @@ function importBackup(e) {
   reader.readAsText(file);
 }
 
-// ======================== API KEYS VAULT ========================
+// ======================== API KEYS VAULT & LIVE DIAGNOSTICS ========================
+function setKeyStatus(k, type, text) {
+  const el = document.getElementById('status-' + k);
+  if (!el) return;
+  const colors = { ok: '#047857', err: '#B91C1C', warn: '#B45309', idle: '#64748B' };
+  el.style.color = colors[type] || colors.idle;
+  el.textContent = text;
+}
+
 function renderApiKeys() {
   Object.keys(state.apiKeys).forEach(k => {
     const el = document.getElementById('key-' + k);
-    if (el) el.value = state.apiKeys[k] || '';
+    const val = state.apiKeys[k] || '';
+    if (el) el.value = val;
+    if (!val) setKeyStatus(k, 'idle', '⚪ Not configured');
+    else if (state.keyStatus?.[k]) setKeyStatus(k, state.keyStatus[k].type, state.keyStatus[k].text);
+    else setKeyStatus(k, 'warn', '🟡 Saved — Tap Test to verify');
   });
 }
 
 function saveKey(k) {
   const val = document.getElementById('key-' + k).value.trim();
   state.apiKeys[k] = val;
+  state.keyStatus = state.keyStatus || {};
+  delete state.keyStatus[k];
   saveState();
-  showToast(val ? `🔑 ${k.toUpperCase()} key saved!` : `🗑 ${k.toUpperCase()} key cleared`);
+  renderApiKeys();
+  showToast(val ? `🔑 ${k.toUpperCase()} saved — testing...` : `🗑 ${k.toUpperCase()} cleared`);
+  if (val) testKey(k);
+}
+
+async function testKey(k) {
+  const val = (document.getElementById('key-' + k)?.value || state.apiKeys[k] || '').trim();
+  if (!val) {
+    setKeyStatus(k, 'idle', '⚪ Enter a key first');
+    return;
+  }
+  state.apiKeys[k] = val;
+  state.keyStatus = state.keyStatus || {};
+  setKeyStatus(k, 'warn', '⏳ Testing connection...');
+
+  let ok = false;
+  let detail = '';
+  try {
+    if (k === 'gemini') {
+      const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+      for (const m of models) {
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(val)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: 'Reply with OK' }] }] })
+        });
+        if (r.ok) { ok = true; detail = `Working (${m})`; break; }
+        const errJson = await r.json().catch(() => ({}));
+        detail = `HTTP ${r.status}: ${errJson.error?.message?.slice(0, 70) || r.statusText}`;
+      }
+    } else if (k === 'groq') {
+      const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + val },
+        body: JSON.stringify({ model: 'llama-3.3-70b-versatile', messages: [{ role: 'user', content: 'OK' }], max_tokens: 5 })
+      });
+      if (r.ok) { ok = true; detail = 'Working (llama-3.3-70b)'; }
+      else {
+        const errJson = await r.json().catch(() => ({}));
+        detail = `HTTP ${r.status}: ${errJson.error?.message?.slice(0, 70) || r.statusText}`;
+      }
+    } else if (k === 'openrouter') {
+      const r = await fetch('https://openrouter.ai/api/v1/auth/key', {
+        headers: { 'Authorization': 'Bearer ' + val }
+      });
+      if (r.ok) { ok = true; detail = 'Working (Valid Key)'; }
+      else detail = `HTTP ${r.status}: Invalid or unauthorized key`;
+    } else if (k === 'newsdata') {
+      const r = await fetch(`https://newsdata.io/api/1/latest?apikey=${encodeURIComponent(val)}&country=eg&size=1`);
+      const d = await r.json().catch(() => ({}));
+      if (r.ok && d.status === 'success') { ok = true; detail = 'Working (Egypt News Live)'; }
+      else detail = `HTTP ${r.status}: ${d.results?.message || d.message || 'Invalid key'}`;
+    } else if (k === 'gnews') {
+      const r = await fetch(`https://gnews.io/api/v4/top-headlines?max=1&apikey=${encodeURIComponent(val)}`);
+      if (r.ok) { ok = true; detail = 'Working (GNews Live)'; }
+      else detail = `HTTP ${r.status}: Invalid or limit reached`;
+    } else if (k === 'newsapi') {
+      const r = await fetch(`https://newsapi.org/v2/top-headlines?country=us&pageSize=1&apiKey=${encodeURIComponent(val)}`);
+      const d = await r.json().catch(() => ({}));
+      if (r.ok && d.status === 'ok') { ok = true; detail = 'Working (NewsAPI Live)'; }
+      else detail = `HTTP ${r.status}: ${d.message?.slice(0, 70) || 'Invalid key'}`;
+    } else if (k === 'youtube') {
+      const r = await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=1&q=study&key=${encodeURIComponent(val)}`);
+      if (r.ok) { ok = true; detail = 'Working (YouTube v3 Live)'; }
+      else {
+        const d = await r.json().catch(() => ({}));
+        detail = `HTTP ${r.status}: ${d.error?.message?.slice(0, 70) || 'Invalid key'}`;
+      }
+    } else if (k === 'football') {
+      const r = await fetch('https://api.football-data.org/v4/competitions/PL', { headers: { 'X-Auth-Token': val } });
+      if (r.ok) { ok = true; detail = 'Working (Football-Data Live)'; }
+      else detail = `HTTP ${r.status}: Invalid token`;
+    }
+  } catch (e) {
+    detail = 'Network/CORS Error: ' + (e.message || 'Failed to connect');
+  }
+
+  const resObj = ok
+    ? { type: 'ok', text: '✅ ' + detail }
+    : { type: 'err', text: '❌ ' + detail };
+  state.keyStatus[k] = resObj;
+  saveState();
+  setKeyStatus(k, resObj.type, resObj.text);
+}
+
+async function testAllSavedKeys() {
+  const saved = Object.keys(state.apiKeys).filter(k => (state.apiKeys[k] || '').trim());
+  if (!saved.length) return showToast('No API keys saved yet!');
+  showToast(`🧪 Testing ${saved.length} saved keys...`);
+  await Promise.allSettled(saved.map(k => testKey(k)));
+  showToast('✅ Finished testing all saved keys!');
 }
 
 // ======================== LIVE REFRESH ENGINE ========================
@@ -1836,16 +2037,19 @@ function getCairoCompactDate(offsetDays = 0) {
 
 async function setFootballRange(range) {
   footballRange = range;
-  renderNews();
+  renderFootball();
   showToast(range === 'today' ? '⚽ Loading today\'s matches...' : '⚽ Loading next 7 days...');
   await fetchLiveFootball();
   saveState();
-  renderNews();
+  renderFootball();
   renderHome();
 }
 
 async function fetchLiveFootball() {
   const leagues = [
+    { slug: 'caf.nations', name: 'AFCON & National Teams' },
+    { slug: 'fifa.worldq.caf', name: 'AFCON & National Teams' },
+    { slug: 'fifa.world', name: 'AFCON & National Teams' },
     { slug: 'egy.1', name: 'Egyptian Premier League' },
     { slug: 'caf.champions', name: 'CAF Champions League' },
     { slug: 'ksa.1', name: 'Saudi Pro League' },
@@ -1978,6 +2182,11 @@ async function refreshAllLiveData() {
 // ======================== AI ENGINE (GEMINI / GROQ / OPENROUTER) ========================
 async function callAi(promptText) {
   const { gemini, groq, openrouter } = state.apiKeys;
+  if (!gemini && !groq && !openrouter) {
+    return '⚠️ لم تقم بإضافة أي مفتاح AI بعد. اضغط على أيقونة المفتاح 🔑 بالأعلى وأضف مفتاح Gemini أو Groq.';
+  }
+
+  const errors = [];
 
   if (gemini) {
     const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
@@ -1992,8 +2201,13 @@ async function callAi(promptText) {
           const d = await res.json();
           const out = d.candidates?.[0]?.content?.parts?.[0]?.text;
           if (out) return out;
+        } else {
+          const err = await res.json().catch(() => ({}));
+          errors.push(`Gemini (${model}): HTTP ${res.status} ${err.error?.message?.slice(0, 60) || ''}`);
         }
-      } catch (e) {}
+      } catch (e) {
+        errors.push(`Gemini (${model}): ${e.message}`);
+      }
     }
   }
 
@@ -2011,8 +2225,13 @@ async function callAi(promptText) {
         const d = await res.json();
         const out = d.choices?.[0]?.message?.content;
         if (out) return out;
+      } else {
+        const err = await res.json().catch(() => ({}));
+        errors.push(`Groq: HTTP ${res.status} ${err.error?.message?.slice(0, 60) || ''}`);
       }
-    } catch (e) {}
+    } catch (e) {
+      errors.push(`Groq: ${e.message}`);
+    }
   }
 
   if (openrouter) {
@@ -2021,7 +2240,7 @@ async function callAi(promptText) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + openrouter },
         body: JSON.stringify({
-          model: 'google/gemini-2.0-flash-exp:free',
+          model: 'openrouter/free',
           messages: [{ role: 'user', content: promptText }]
         })
       });
@@ -2029,11 +2248,16 @@ async function callAi(promptText) {
         const d = await res.json();
         const out = d.choices?.[0]?.message?.content;
         if (out) return out;
+      } else {
+        const err = await res.json().catch(() => ({}));
+        errors.push(`OpenRouter: HTTP ${res.status} ${err.error?.message?.slice(0, 60) || ''}`);
       }
-    } catch (e) {}
+    } catch (e) {
+      errors.push(`OpenRouter: ${e.message}`);
+    }
   }
 
-  return '⚠️ لم يتم العثور على مفتاح AI نشط. اضغط على أيقونة المفتاح 🔑 بالأعلى وأضف مفتاح Google Gemini أو Groq المجاني لتفعيل الملخصات الذكية.';
+  return '❌ المفاتيح محفوظة لكن الاتصال فشل بالتفاصيل التالية:\n• ' + errors.join('\n• ') + '\n\nادخل صفحة المفاتيح 🔑 واضغط Test لمعرفة المفتاح الشغال.';
 }
 
 function openAiModal() {
@@ -2065,6 +2289,184 @@ async function sendAiMessage() {
   const reply = await callAi(q);
   document.getElementById(loadId).textContent = reply;
   chat.scrollTop = chat.scrollHeight;
+}
+
+
+// ======================== 3-AI PARALLEL RESEARCH ENGINE (GEMINI + GROQ + OPENROUTER) ========================
+async function callSpecificAi(provider, promptText) {
+  const key = (state.apiKeys[provider] || '').trim();
+  if (!key) return null;
+  try {
+    if (provider === 'gemini') {
+      for (const model of ['gemini-2.5-flash', 'gemini-2.0-flash']) {
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
+        });
+        if (r.ok) {
+          const d = await r.json();
+          const out = d.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (out) return { provider: 'Gemini', text: out };
+        }
+      }
+    } else if (provider === 'groq') {
+      const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+        body: JSON.stringify({ model: 'llama-3.3-70b-versatile', messages: [{ role: 'user', content: promptText }] })
+      });
+      if (r.ok) {
+        const d = await r.json();
+        const out = d.choices?.[0]?.message?.content;
+        if (out) return { provider: 'Groq', text: out };
+      }
+    } else if (provider === 'openrouter') {
+      const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+        body: JSON.stringify({ model: 'openrouter/free', messages: [{ role: 'user', content: promptText }] })
+      });
+      if (r.ok) {
+        const d = await r.json();
+        const out = d.choices?.[0]?.message?.content;
+        if (out) return { provider: 'OpenRouter', text: out };
+      }
+    }
+  } catch (e) {}
+  return null;
+}
+
+function setMultiAiStatus(msg) {
+  const el = document.getElementById('multiAiStatus');
+  if (!el) return;
+  if (!msg) { el.style.display = 'none'; return; }
+  el.style.display = 'block';
+  el.textContent = msg;
+}
+
+async function multiAiFindCourses() {
+  const activeProviders = ['gemini', 'groq', 'openrouter'].filter(p => (state.apiKeys[p] || '').trim());
+  if (!activeProviders.length) {
+    showToast('🔑 Add Gemini, Groq, or OpenRouter keys first!');
+    return switchView('apis');
+  }
+  const topic = (document.getElementById('academyAiTopic')?.value || '').trim() || 'التفكير النقدي، إدارة الوقت، المذاكرة، والقيادة';
+  setMultiAiStatus(`⏳ جاري البحث المتوازي عبر (${activeProviders.join(' + ')}) عن كورسات مجانية في: ${topic}...`);
+
+  const prompt = `Return ONLY a valid JSON array (no markdown, no extra text) of 2 real, FREE, NON-TECHNICAL online courses (Coursera free audit, Edraak, edX, or YouTube full course) about: "${topic}". Format: [{"title":"...","provider":"...","topic":"...","desc":"وصف عملي مختصر بالعربي","url":"https://..."}]`;
+
+  const results = await Promise.all(activeProviders.map(p => callSpecificAi(p, prompt)));
+  let added = 0;
+  const usedNames = [];
+  results.forEach(res => {
+    if (!res) return;
+    try {
+      const match = res.text.match(/\[[\s\S]*\]/);
+      if (!match) return;
+      const arr = JSON.parse(match[0]);
+      if (Array.isArray(arr)) {
+        usedNames.push(res.provider);
+        arr.forEach((c, i) => {
+          if (!c.title) return;
+          state.courses.unshift({
+            id: 'm3c_' + Date.now() + '_' + added + '_' + i,
+            title: c.title,
+            provider: `${c.provider || 'Free Course'} • via ${res.provider}`,
+            topic: c.topic || topic.slice(0, 22),
+            desc: c.desc || '',
+            url: c.url || 'https://www.coursera.org/search?query=' + encodeURIComponent(c.title),
+            status: 'Want to Learn'
+          });
+          added++;
+        });
+      }
+    } catch (e) {}
+  });
+
+  if (added > 0) {
+    saveState();
+    selectLearnTab('courses');
+    setMultiAiStatus(`✅ تم إضافة ${added} كورسات مجانية جديدة بواسطة: ${usedNames.join(' + ')}`);
+    showToast(`🎓 Added ${added} free courses!`);
+  } else {
+    setMultiAiStatus('❌ لم ينجح استخراج كورسات — تأكد من المفاتيح عبر زر Test في صفحة 🔑');
+  }
+}
+
+async function multiAiSummarizeBook() {
+  const activeProviders = ['gemini', 'groq', 'openrouter'].filter(p => (state.apiKeys[p] || '').trim());
+  if (!activeProviders.length) {
+    showToast('🔑 Add Gemini, Groq, or OpenRouter keys first!');
+    return switchView('apis');
+  }
+  const book = (document.getElementById('academyAiTopic')?.value || '').trim() || 'العادات الذرية (Atomic Habits)';
+  openAiModal();
+  const chat = document.getElementById('aiChatBox');
+  chat.innerHTML += `<div class="chat-msg user">📚 لخّص كتاب "${esc(book)}" بأسلوب الزيتونة / دروس أونلاين (باستخدام الـ 3 AI)</div>`;
+  const loadId = 'm3b_' + Date.now();
+  chat.innerHTML += `<div class="chat-msg ai" id="${loadId}">✨ جاري التلخيص عبر (${activeProviders.join(' + ')})...</div>`;
+  chat.scrollTop = chat.scrollHeight;
+
+  const prompt = `لخّص كتاب "${book}" بأسلوب شيّق وعملي جداً يشبه قنوات "الزيتونة" و"أخضر" و"دوباميكافين":
+1. الفكرة المركزية في سطرين.
+2. أهم 5 قواعد عملية قابلة للتطبيق اليوم.
+3. خطوة واحدة أبدأ بها النهاردة.`;
+
+  const results = await Promise.all(activeProviders.map(p => callSpecificAi(p, prompt)));
+  const valid = results.filter(Boolean);
+  if (valid.length) {
+    document.getElementById(loadId).textContent = valid.map(v => `━━━ 🤖 ${v.provider} ━━━\n${v.text}`).join('\n\n');
+  } else {
+    document.getElementById(loadId).textContent = '❌ تعذر الاتصال بمفاتيح الـ AI — راجع صفحة المفاتيح 🔑 واضغط Test.';
+  }
+  chat.scrollTop = chat.scrollHeight;
+}
+
+async function multiAiCurateVideos() {
+  const activeProviders = ['gemini', 'groq', 'openrouter'].filter(p => (state.apiKeys[p] || '').trim());
+  if (!activeProviders.length) {
+    showToast('🔑 Add Gemini, Groq, or OpenRouter keys first!');
+    return switchView('apis');
+  }
+  const topic = (document.getElementById('academyAiTopic')?.value || '').trim() || 'إدارة الوقت والمذاكرة والتفكير';
+  setMultiAiStatus(`⏳ جاري ترشيح فيديوهات دروس أونلاين والزيتونة و TEDx عبر (${activeProviders.join(' + ')})...`);
+
+  const prompt = `Return ONLY a valid JSON array (no markdown) of 3 famous YouTube talks/summaries about "${topic}" specifically from channels like "دروس أونلاين", "الزيتونة", "أخضر", "دوباميكافين", or "TEDx Talks". Format: [{"title":"...","channel":"دروس أونلاين / الزيتونة / TEDx","topic":"دروس أونلاين أو الزيتونة أو TEDx","query":"youtube search query"}]`;
+
+  const results = await Promise.all(activeProviders.map(p => callSpecificAi(p, prompt)));
+  let added = 0;
+  results.forEach(res => {
+    if (!res) return;
+    try {
+      const match = res.text.match(/\[[\s\S]*\]/);
+      if (!match) return;
+      const arr = JSON.parse(match[0]);
+      if (Array.isArray(arr)) {
+        arr.forEach((v, i) => {
+          if (!v.title) return;
+          state.videos.unshift({
+            id: 'm3v_' + Date.now() + '_' + added + '_' + i,
+            title: v.title,
+            channel: `${v.channel || 'YouTube'} • via ${res.provider}`,
+            topic: v.topic || 'TEDx',
+            url: 'https://www.youtube.com/results?search_query=' + encodeURIComponent(v.query || v.title)
+          });
+          added++;
+        });
+      }
+    } catch (e) {}
+  });
+
+  if (added > 0) {
+    saveState();
+    videoChannelFilter = 'ALL';
+    selectLearnTab('videos');
+    setMultiAiStatus(`✅ تم إضافة ${added} فيديوهات/ملخصات جديدة في تبويب YouTube Skills!`);
+    showToast(`▶️ Added ${added} curated videos!`);
+  } else {
+    setMultiAiStatus('❌ لم ينجح جلب الفيديوهات — تأكد من المفاتيح عبر زر Test في صفحة 🔑');
+  }
 }
 
 async function aiDiscoverCourses() {
@@ -2107,6 +2509,7 @@ function renderAll() {
   renderTasks();
   renderCalendar();
   renderNews();
+  renderFootball();
   renderLearn();
   renderVault();
   renderApiKeys();
