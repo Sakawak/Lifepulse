@@ -31,9 +31,9 @@ jobs:
           mkdir -p ~/.android
           if [ -n "$KEYSTORE_B64" ]; then
             echo "$KEYSTORE_B64" | base64 --decode > ~/.android/debug.keystore
-            echo "✅ Permanent debug keystore restored — APK will update in-place without uninstalling!"
+            echo "Permanent debug keystore restored."
           else
-            echo "ℹ️ No ANDROID_DEBUG_KEYSTORE_BASE64 secret found — using temporary debug keystore."
+            echo "No secret found - using temporary debug keystore."
           fi
 
       - name: Install npm dependencies
@@ -58,9 +58,7 @@ jobs:
             sed -i 's/<application/<application android:usesCleartextTraffic="true"/' "$MANIFEST"
           fi
           if ! grep -q "POST_NOTIFICATIONS" "$MANIFEST"; then
-            sed -i 's/<application/<uses-permission android:name="android.permission.POST_NOTIFICATIONS"\/>
-    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"\/>
-    <application/' "$MANIFEST"
+            sed -i 's|<application|<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>\n    <application|' "$MANIFEST"
           fi
 
       - name: Build Debug APK
