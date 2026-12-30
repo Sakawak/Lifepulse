@@ -24,6 +24,18 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Restore Permanent Debug Keystore (if configured in Secrets)
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          mkdir -p ~/.android
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 --decode > ~/.android/debug.keystore
+            echo "✅ Permanent debug keystore restored — APK will update in-place without uninstalling!"
+          else
+            echo "ℹ️ No ANDROID_DEBUG_KEYSTORE_BASE64 secret found — using temporary debug keystore."
+          fi
+
       - name: Install npm dependencies
         run: npm install
 
@@ -46,7 +58,9 @@ jobs:
             sed -i 's/<application/<application android:usesCleartextTraffic="true"/' "$MANIFEST"
           fi
           if ! grep -q "POST_NOTIFICATIONS" "$MANIFEST"; then
-            sed -i 's/<application/<uses-permission android:name="android.permission.POST_NOTIFICATIONS"\/>\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"\/>\n    <application/' "$MANIFEST"
+            sed -i 's/<application/<uses-permission android:name="android.permission.POST_NOTIFICATIONS"\/>
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"\/>
+    <application/' "$MANIFEST"
           fi
 
       - name: Build Debug APK
@@ -55,9 +69,9 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Upload LifePulse v1.1 APK Artifact
+      - name: Upload LifePulse APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: LifePulse-v1.1-Android-APK
+          name: LifePulse-Android-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
