@@ -944,6 +944,20 @@
 
         <div class="api-card">
           <div class="api-card-top">
+            <strong>API-Football (الدوري المصري + كأس مصر + كأس الرابطة لايف)</strong>
+            <a href="https://dashboard.api-football.com/register" target="_blank" class="badge badge-blue" style="text-decoration:none;">Free 100 req/day ↗</a>
+          </div>
+          <div style="font-size:12px; color:var(--text-muted);">Host: <code>v3.football.api-sports.io</code> (1 request pulls all Egypt &amp; Global matches)</div>
+          <div class="api-row">
+            <input type="password" id="key-apifootball" placeholder="x-apisports-key..." />
+            <button class="btn btn-primary btn-sm" onclick="saveKey('apifootball')">Save</button>
+            <button class="btn btn-soft btn-sm" onclick="testKey('apifootball')">Test</button>
+          </div>
+          <div id="status-apifootball" style="font-size:11.5px; margin-top:6px; font-weight:700; color:var(--text-light);">⚪ Not configured</div>
+        </div>
+
+        <div class="api-card">
+          <div class="api-card-top">
             <strong>Football-Data.org (Extra European Fixtures)</strong>
             <a href="https://www.football-data.org/client/register" target="_blank" class="badge badge-blue" style="text-decoration:none;">Free Key ↗</a>
           </div>
@@ -1042,6 +1056,7 @@ const DEFAULT_STATE = {
     gnews: '',
     newsapi: '',
     youtube: '',
+    apifootball: '',
     football: ''
   },
   tasks: [
@@ -1556,7 +1571,12 @@ function renderFootball() {
 
   const filtered = footballLeagueFilter === 'ALL'
     ? (state.football || [])
-    : (state.football || []).filter(m => m.league === footballLeagueFilter);
+    : (state.football || []).filter(m => {
+        if (footballLeagueFilter === 'Egyptian Premier League') {
+          return (m.league || '').toLowerCase().includes('egypt') || m.country === 'Egypt';
+        }
+        return m.league === footballLeagueFilter;
+      });
 
   box.innerHTML = filtered.length ? filtered.map(m => `
     <div class="match-card">
@@ -1993,6 +2013,20 @@ async function testKey(k) {
         const d = await r.json().catch(() => ({}));
         detail = `HTTP ${r.status}: ${d.error?.message?.slice(0, 70) || 'Invalid key'}`;
       }
+    } else if (k === 'apifootball') {
+      const r = await fetch('https://v3.football.api-sports.io/status', {
+        headers: { 'x-apisports-key': val }
+      });
+      const d = await r.json().catch(() => ({}));
+      const hasErr = d.errors && Object.keys(d.errors).length > 0;
+      if (r.ok && !hasErr && d.response?.account) {
+        const reqs = d.response.requests || {};
+        ok = true;
+        detail = `Working (${reqs.current ?? 0}/${reqs.limit_day ?? 100} used today)`;
+      } else {
+        const errMsg = hasErr ? Object.values(d.errors).join(', ') : `HTTP ${r.status}`;
+        detail = errMsg.slice(0, 75);
+      }
     } else if (k === 'football') {
       const r = await fetch('https://api.football-data.org/v4/competitions/PL', { headers: { 'X-Auth-Token': val } });
       if (r.ok) { ok = true; detail = 'Working (Football-Data Live)'; }
@@ -2205,6 +2239,64 @@ async function fetchLiveFootball() {
       });
     } catch (e) {}
   }
+  // Pull ALL Egyptian Football (Premier League, Egypt Cup, League Cup) from API-Football if key is saved
+  const apiFbKey = (state.apiKeys?.apifootball || '').trim();
+  if (apiFbKey) {
+    try {
+      const isoDates = footballRange === 'week'
+        ? [0, 1, 2].map(off => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(Date.now() + off * 86400000)))
+        : [new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())];
+
+      const existingKeys = new Set(matches.map(m => `${m.date}_${(m.home || '').toLowerCase().slice(0, 5)}_${(m.away || '').toLowerCase().slice(0, 5)}`));
+
+      for (const isoD of isoDates) {
+        const r = await fetch(`https://v3.football.api-sports.io/fixtures?date=${isoD}&timezone=Africa/Cairo`, {
+          headers: { 'x-apisports-key': apiFbKey }
+        });
+        if (!r.ok) continue;
+        const d = await r.json();
+        (d.response || []).forEach(fx => {
+          const country = fx.league?.country || '';
+          const lgName = fx.league?.name || '';
+          if (country !== 'Egypt' && !lgName.toLowerCase().includes('egypt')) return;
+
+          const homeName = fx.teams?.home?.name || 'Home';
+          const awayName = fx.teams?.away?.name || 'Away';
+          const dedupKey = `${isoD}_${homeName.toLowerCase().slice(0, 5)}_${awayName.toLowerCase().slice(0, 5)}`;
+          if (existingKeys.has(dedupKey)) return;
+          existingKeys.add(dedupKey);
+
+          const dt = new Date(fx.fixture?.date || isoD);
+          const dateLabel = dt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Africa/Cairo' });
+          const timeOnly = dt.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Cairo' });
+          const shortStatus = fx.fixture?.status?.short || 'NS';
+          const elapsed = fx.fixture?.status?.elapsed;
+          const gHome = fx.goals?.home;
+          const gAway = fx.goals?.away;
+          const scoreStr = (gHome !== null && gHome !== undefined && gAway !== null && gAway !== undefined) ? `${gHome} - ${gAway}` : 'VS';
+          const liveCodes = ['1H', 'HT', '2H', 'ET', 'BT', 'P', 'LIVE'];
+          const ftCodes = ['FT', 'AET', 'PEN'];
+          let statusLabel = scoreStr;
+          if (liveCodes.includes(shortStatus)) statusLabel = `LIVE ${elapsed ? elapsed + "'" : ''} ${scoreStr}`.trim();
+          else if (ftCodes.includes(shortStatus)) statusLabel = `FT ${scoreStr}`;
+
+          matches.push({
+            id: 'apifb_' + (fx.fixture?.id || Date.now()),
+            league: `Egypt • ${lgName}`,
+            country: 'Egypt',
+            home: homeName,
+            away: awayName,
+            time: `${dateLabel} • ${timeOnly} Cairo`,
+            rawTime: timeOnly,
+            date: isoD,
+            timestamp: dt.getTime(),
+            status: statusLabel
+          });
+        });
+      }
+    } catch (e) {}
+  }
+
   matches.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
   state.football = matches;
 }
