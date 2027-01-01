@@ -144,14 +144,36 @@ LP.DEFAULT_STATE = {
     { id: 'c10', title: 'Financial Markets & Personal Finance Basics', provider: 'Yale University (Free)', topic: 'Financial Literacy', desc: 'مبادئ التفكير المالي وإدارة المخاطر والاستثمار الشخصي بأسلوب مبسط.', url: 'https://www.coursera.org/learn/financial-markets-global', status: 'Want to Learn' }
   ],
   videos: [
-    { id: 'vid1', title: 'ملخص كورس تعلّم كيف تتعلم (Learning How to Learn) — أحمد أبو زيد', channel: 'دروس أونلاين', topic: 'دروس أونلاين', url: 'https://www.youtube.com/results?search_query=تعلم+كيف+تتعلم+دروس+اونلاين' },
-    { id: 'vid2', title: 'كيف تنظم وقتك وتنجز ضعف مهامك؟ — سلسلة الإنتاجية', channel: 'دروس أونلاين', topic: 'دروس أونلاين', url: 'https://www.youtube.com/results?search_query=تنظيم+الوقت+دروس+اونلاين' },
-    { id: 'vid3', title: 'الزيتونة: ملخص كتاب العادات الذرية (Atomic Habits)', channel: 'الزيتونة (El Zaytona)', topic: 'الزيتونة', url: 'https://www.youtube.com/results?search_query=الزيتونة+العادات+الذرية' },
-    { id: 'vid4', title: 'الزيتونة: ملخص كتاب التفكير السريع والبطيء (Thinking Fast & Slow)', channel: 'الزيتونة (El Zaytona)', topic: 'الزيتونة', url: 'https://www.youtube.com/results?search_query=الزيتونة+التفكير+السريع+والبطيء' },
-    { id: 'vid5', title: 'Inside the mind of a master procrastinator — Tim Urban', channel: 'TEDx / TED', topic: 'TEDx', url: 'https://www.youtube.com/results?search_query=Tim+Urban+Inside+the+mind+of+a+master+procrastinator+TED' },
-    { id: 'vid6', title: 'The first 20 hours — how to learn anything | Josh Kaufman', channel: 'TEDx Talks', topic: 'TEDx', url: 'https://www.youtube.com/results?search_query=Josh+Kaufman+The+first+20+hours+TEDx' },
-    { id: 'vid7', title: 'ملخص كتاب العمل العميق (Deep Work) — أخضر / دوباميكافين', channel: 'أخضر • دوباميكافين', topic: 'ملخصات كتب', url: 'https://www.youtube.com/results?search_query=ملخص+كتاب+العمل+العميق+اخضر+دوباميكافين' },
-    { id: 'vid8', title: 'How to Study for Exams — Evidence-Based Active Recall', channel: 'Ali Abdaal', topic: 'Global', url: 'https://www.youtube.com/results?search_query=Ali+Abdaal+Active+Recall+study' }
+    { id: 'vid_ted1', videoId: 'arj7oStGLkU', title: 'Inside the mind of a master procrastinator — Tim Urban', channel: 'TED', category: 'Productivity', views: 58000000, thumb: 'https://i.ytimg.com/vi/arj7oStGLkU/hqdefault.jpg', url: 'https://www.youtube.com/watch?v=arj7oStGLkU' },
+    { id: 'vid_ted2', videoId: '5MgBikgcWnY', title: 'The first 20 hours — how to learn anything | Josh Kaufman', channel: 'TEDx Talks', category: 'Study & Learning', views: 39000000, thumb: 'https://i.ytimg.com/vi/5MgBikgcWnY/hqdefault.jpg', url: 'https://www.youtube.com/watch?v=5MgBikgcWnY' },
+    { id: 'vid_ali1', videoId: 'ukLnPbIffxE', title: 'How to Study for Exams — Evidence-Based Revision Tips', channel: 'Ali Abdaal', category: 'Study & Learning', views: 11000000, thumb: 'https://i.ytimg.com/vi/ukLnPbIffxE/hqdefault.jpg', url: 'https://www.youtube.com/watch?v=ukLnPbIffxE' },
+    { id: 'vid_kurz1', videoId: 'dGiQaabX3_o', title: 'Optimistic Nihilism & Finding Meaning in Modern Life', channel: 'Kurzgesagt', category: 'Thinking & Science', views: 21000000, thumb: 'https://i.ytimg.com/vi/dGiQaabX3_o/hqdefault.jpg', url: 'https://www.youtube.com/watch?v=dGiQaabX3_o' },
+    { id: 'vid_tf1', videoId: 'lwX8d5ebnmc', title: 'How to Focus Better — Science-Based Deep Concentration', channel: 'Thomas Frank', category: 'Productivity', views: 3200000, thumb: 'https://i.ytimg.com/vi/lwX8d5ebnmc/hqdefault.jpg', url: 'https://www.youtube.com/watch?v=lwX8d5ebnmc' },
+    { id: 'vid_hub1', videoId: 'LGcT228mV1Y', title: 'Master Your Focus, Dopamine & Daily Energy Protocols', channel: 'Huberman Lab', category: 'Habits & Mindset', views: 4500000, thumb: 'https://i.ytimg.com/vi/LGcT228mV1Y/hqdefault.jpg', url: 'https://www.youtube.com/watch?v=LGcT228mV1Y' },
+    { id: 'vid_cc1', videoId: 'IhuwS5ZLwKY', title: 'Taking Notes & Studying Smarter: Crash Course Study Skills', channel: 'CrashCourse', category: 'Study & Learning', views: 5400000, thumb: 'https://i.ytimg.com/vi/IhuwS5ZLwKY/hqdefault.jpg', url: 'https://www.youtube.com/watch?v=IhuwS5ZLwKY' },
+    { id: 'vid_droos1', videoId: 'DU1cqe4WZik', title: 'كنت غلطان ورجعت للورق — دروس أونلاين (تنظيم الوقت والإنتاجية)', channel: 'دروس أونلاين', category: 'Arabic Top', views: 850000, thumb: 'https://i.ytimg.com/vi/DU1cqe4WZik/hqdefault.jpg', url: 'https://www.youtube.com/watch?v=DU1cqe4WZik' },
+    { id: 'vid_droos2', videoId: 'LLf3wPHrKus', title: 'سلسلة ذاكر معي وطرق المذاكرة العميقة — أحمد أبو زيد', channel: 'دروس أونلاين', category: 'Arabic Top', views: 1200000, thumb: 'https://i.ytimg.com/vi/LLf3wPHrKus/hqdefault.jpg', url: 'https://www.youtube.com/watch?v=LLf3wPHrKus' },
+    { id: 'vid_dupa1', videoId: 'XzBBRj41DVE', title: 'ملخص كتاب أغنى رجل في بابل — قواعد التفكير المالي والنجاح', channel: 'دوباميكافين', category: 'Arabic Top', views: 2400000, thumb: 'https://i.ytimg.com/vi/XzBBRj41DVE/hqdefault.jpg', url: 'https://www.youtube.com/watch?v=XzBBRj41DVE' },
+    { id: 'vid_thm1', videoId: 'X1AcYV0R7YY', title: 'البزنس بعيدًا عن التعقيد — كيف تفهم إدارة الأعمال والقرارات', channel: 'ثمانية', category: 'Arabic Top', views: 920000, thumb: 'https://i.ytimg.com/vi/X1AcYV0R7YY/hqdefault.jpg', url: 'https://www.youtube.com/watch?v=X1AcYV0R7YY' },
+    { id: 'vid_hbr1', videoId: '3dwhDeyeTWc', title: 'One-Minute Executive Coaching & Leadership Habits', channel: 'Harvard Business Review', category: 'Business & Leadership', views: 680000, thumb: 'https://i.ytimg.com/vi/3dwhDeyeTWc/hqdefault.jpg', url: 'https://www.youtube.com/watch?v=3dwhDeyeTWc' }
+  ],
+  playlists: [
+    { id: 'pl_cc_study', playlistId: 'PL8dPuuaLjXtNcAJRf3bE1IJU6nMfHj86W', title: 'Crash Course: Study Skills (Full Learning Series)', channel: 'CrashCourse', category: 'Study & Learning', itemsLabel: 'Full Series', thumb: 'https://i.ytimg.com/vi/IhuwS5ZLwKY/hqdefault.jpg', url: 'https://www.youtube.com/playlist?list=PL8dPuuaLjXtNcAJRf3bE1IJU6nMfHj86W' },
+    { id: 'pl_tf_focus', playlistId: 'PLx65qkgCWNJKI5fxFlnySgJ60hlYVzhFA', title: 'How to Focus — The Ultimate Productivity Guide', channel: 'Thomas Frank', category: 'Productivity', itemsLabel: 'Playlist', thumb: 'https://i.ytimg.com/vi/lwX8d5ebnmc/hqdefault.jpg', url: 'https://www.youtube.com/playlist?list=PLx65qkgCWNJKI5fxFlnySgJ60hlYVzhFA' },
+    { id: 'pl_ali_life', playlistId: 'PL7BImOT2srcH-SkbtPMLQtdQoGwjxPoQU', title: 'How to Change Your Life — Habits & Brain Science', channel: 'Ali Abdaal', category: 'Habits & Mindset', itemsLabel: 'Playlist', thumb: 'https://i.ytimg.com/vi/l6BoSORXCUg/hqdefault.jpg', url: 'https://www.youtube.com/playlist?list=PL7BImOT2srcH-SkbtPMLQtdQoGwjxPoQU' },
+    { id: 'pl_ali_ai', playlistId: 'PL7BImOT2srcHOJZZ-CHVt3v1IXAVgEuWy', title: 'Everyday AI — Practical Daily Productivity with AI', channel: 'Ali Abdaal', category: 'Productivity', itemsLabel: 'Playlist', thumb: 'https://i.ytimg.com/vi/WoNZUlRu168/hqdefault.jpg', url: 'https://www.youtube.com/playlist?list=PL7BImOT2srcHOJZZ-CHVt3v1IXAVgEuWy' },
+    { id: 'pl_huberman', playlistId: 'PLPNW_gerXa4Pc8S2qoUQc5e8Ir97RLuVW', title: 'Huberman Lab — Brain, Focus, Sleep & Habits', channel: 'Huberman Lab', category: 'Habits & Mindset', itemsLabel: 'Full Series', thumb: 'https://i.ytimg.com/vi/LGcT228mV1Y/hqdefault.jpg', url: 'https://www.youtube.com/playlist?list=PLPNW_gerXa4Pc8S2qoUQc5e8Ir97RLuVW' },
+    { id: 'pl_kurz', playlistId: 'PLFs4vir_WsTzcfD7ZE8uO3yX-GCKUk9xZ', title: 'Kurzgesagt: Best Science, Thinking & Big Ideas', channel: 'Kurzgesagt', category: 'Thinking & Science', itemsLabel: 'Top Picks', thumb: 'https://i.ytimg.com/vi/dGiQaabX3_o/hqdefault.jpg', url: 'https://www.youtube.com/playlist?list=PLFs4vir_WsTzcfD7ZE8uO3yX-GCKUk9xZ' },
+    { id: 'pl_cc_phil', playlistId: 'PL8dPuuaLjXtNgK6MZucdYldNkMybYIHKR', title: 'Crash Course: Philosophy & Critical Thinking', channel: 'CrashCourse', category: 'Thinking & Science', itemsLabel: '46 Videos', thumb: 'https://i.ytimg.com/vi/BNYJQaZUDrI/hqdefault.jpg', url: 'https://www.youtube.com/playlist?list=PL8dPuuaLjXtNgK6MZucdYldNkMybYIHKR' },
+    { id: 'pl_hbr_coach', playlistId: 'PLzAU8TPKsJuZ7o3u957cZRo2HCK8cT3nZ', title: 'One-Minute Executive Coaching & Management', channel: 'Harvard Business Review', category: 'Business & Leadership', itemsLabel: 'Playlist', thumb: 'https://i.ytimg.com/vi/3dwhDeyeTWc/hqdefault.jpg', url: 'https://www.youtube.com/playlist?list=PLzAU8TPKsJuZ7o3u957cZRo2HCK8cT3nZ' },
+    { id: 'pl_tf_money', playlistId: 'PLx65qkgCWNJKDZtKBQ_9vqaIcRLmovo0q', title: 'Master Your Money — Personal Finance Essentials', channel: 'Thomas Frank', category: 'Business & Leadership', itemsLabel: 'Playlist', thumb: 'https://i.ytimg.com/vi/7EoBX13g0aw/hqdefault.jpg', url: 'https://www.youtube.com/playlist?list=PLx65qkgCWNJKDZtKBQ_9vqaIcRLmovo0q' },
+    { id: 'pl_bigthink', playlistId: 'PLcyCZKSc-GvM', title: 'Master Visual Intelligence & Observation Skills', channel: 'Big Think', category: 'Thinking & Science', itemsLabel: 'Playlist', thumb: 'https://i.ytimg.com/vi/4ccoHiCRVqU/hqdefault.jpg', url: 'https://www.youtube.com/playlist?list=PLcyCZKSc-GvM' },
+    { id: 'pl_droos_study', playlistId: 'PL5isa5XjlZ5oU0DSyjuNZU5VbgKgY_Lm2', title: 'سلسلة ذاكر معي (Study With Me) — دروس أونلاين', channel: 'دروس أونلاين', category: 'Arabic Top', itemsLabel: 'سلسلة كاملة', thumb: 'https://i.ytimg.com/vi/LLf3wPHrKus/hqdefault.jpg', url: 'https://www.youtube.com/playlist?list=PL5isa5XjlZ5oU0DSyjuNZU5VbgKgY_Lm2' },
+    { id: 'pl_droos_zoom', playlistId: 'PL5isa5XjlZ5oQ8nCB9_yiu_Wvue3ZyjAJ', title: 'سلسلة Zoom Out — أفكار ومهارات حياتية', channel: 'دروس أونلاين', category: 'Arabic Top', itemsLabel: 'سلسلة كاملة', thumb: 'https://i.ytimg.com/vi/x0jz8cQje80/hqdefault.jpg', url: 'https://www.youtube.com/playlist?list=PL5isa5XjlZ5oQ8nCB9_yiu_Wvue3ZyjAJ' },
+    { id: 'pl_dupa_babylon', playlistId: 'PLZ-Sadqu1pLg', title: 'شرح كتاب أغنى رجل في بابل — دوباميكافين', channel: 'دوباميكافين', category: 'Arabic Top', itemsLabel: 'ملخص كتاب', thumb: 'https://i.ytimg.com/vi/XzBBRj41DVE/hqdefault.jpg', url: 'https://www.youtube.com/playlist?list=PLZ-Sadqu1pLg' },
+    { id: 'pl_thm_biz', playlistId: 'PLI6w_EvZEMu0', title: 'البزنس بعيدًا عن التعقيد — ثمانية', channel: 'ثمانية', category: 'Arabic Top', itemsLabel: 'سلسلة بزنس', thumb: 'https://i.ytimg.com/vi/X1AcYV0R7YY/hqdefault.jpg', url: 'https://www.youtube.com/playlist?list=PLI6w_EvZEMu0' },
+    { id: 'pl_thm_pol', playlistId: 'PLTT4jlHmAOTA', title: 'مدخلك لفهم السياسة والعالم — ثمانية', channel: 'ثمانية', category: 'Arabic Top', itemsLabel: 'سلسلة معرفية', thumb: 'https://i.ytimg.com/vi/gWXQfuoKuIU/hqdefault.jpg', url: 'https://www.youtube.com/playlist?list=PLTT4jlHmAOTA' },
+    { id: 'pl_akhdar_compass', playlistId: 'PLSJajO4zl4r8', title: 'البوصلة — تطوير الذات والقرارات (أخضر)', channel: 'أخضر', category: 'Arabic Top', itemsLabel: 'سلسلة كاملة', thumb: 'https://i.ytimg.com/vi/bsL_052Pso8/hqdefault.jpg', url: 'https://www.youtube.com/playlist?list=PLSJajO4zl4r8' }
   ],
   books: [
     { id: 'b1', title: 'Atomic Habits (العادات الذرية)', author: 'James Clear', topic: 'Habits & Success', desc: 'نظام عملي لبناء عادات جيدة بنسبة تحسن 1% يومياً والتخلص من العادات السلبية.', url: 'https://books.google.com/books?q=Atomic+Habits+James+Clear' },
@@ -191,6 +213,8 @@ LP.mergeState = function (parsed) {
     newsTopics: Array.isArray(parsed.newsTopics) ? parsed.newsTopics : base.newsTopics,
     topicNewsCache: parsed.topicNewsCache && typeof parsed.topicNewsCache === 'object' ? parsed.topicNewsCache : {},
     habits: Array.isArray(parsed.habits) && parsed.habits.length ? parsed.habits : base.habits,
+    videos: Array.isArray(parsed.videos) && parsed.videos.length >= 10 ? parsed.videos : base.videos,
+    playlists: Array.isArray(parsed.playlists) && parsed.playlists.length ? parsed.playlists : base.playlists,
     aiChat: Array.isArray(parsed.aiChat) ? parsed.aiChat.slice(-30) : []
   };
 };
@@ -227,7 +251,11 @@ LP.ui = {
   footballRange: 'today',
   footballLeagueFilter: 'ALL',
   currentLearnTab: 'courses',
-  videoChannelFilter: 'ALL',
+  videoMode: 'all',
+  videoCategory: 'ALL',
+  ytSearchQuery: '',
+  ytSearchResults: null,
+  ytLoading: false,
   taskSubTab: 'todo',
   taskFilter: 'all',
   activeFolderId: LP.state.folders[0]?.id || 'f_think',

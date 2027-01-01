@@ -359,12 +359,13 @@ ${matches}
       LP.showToast('Add a Gemini, Groq, or OpenRouter key in Settings first');
       return LP.switchView('apis');
     }
-    const topic = (document.getElementById('academyAiTopic')?.value || '').trim() || 'إدارة الوقت والمذاكرة والتفكير';
-    this.setMultiStatus(`Curating videos via (${active.join(' + ')}) for: ${topic}...`);
+    const topic = (document.getElementById('academyAiTopic')?.value || '').trim() || 'إدارة الوقت والمذاكرة والتفكير النقدي';
+    this.setMultiStatus(`Curating trending videos & playlists via (${active.join(' + ')}) for: ${topic}...`);
 
-    const prompt = `Return ONLY a valid JSON array (no markdown) of 3 famous YouTube talks/summaries about "${topic}" specifically from channels like "دروس أونلاين", "الزيتونة", "أخضر", "دوباميكافين", or "TEDx Talks". Format: [{"title":"...","channel":"دروس أونلاين / الزيتونة / TEDx","topic":"دروس أونلاين أو الزيتونة أو TEDx","query":"youtube search query"}]`;
+    const prompt = `Return ONLY a valid JSON array (no markdown) of 4 popular, trending YouTube learning videos or full playlists about "${topic}" from diverse world-class global & Arabic educators (TED, Veritasium, Kurzgesagt, Huberman Lab, Ali Abdaal, CrashCourse, Harvard Business Review, دروس أونلاين, الدحيح, أخضر, دوباميكافين, ثمانية, etc.). Format: [{"title":"...","channel":"...","category":"Productivity|Study & Learning|Thinking & Science|Habits & Mindset|Business & Leadership|Arabic Top","isPlaylist":false,"query":"exact youtube search query"}]`;
     const results = await Promise.all(active.map(p => this.callProvider(p, prompt)));
-    let added = 0;
+    let addedVids = 0;
+    let addedPls = 0;
     results.forEach(res => {
       if (!res?.ok) return;
       try {
@@ -374,33 +375,330 @@ ${matches}
         if (Array.isArray(arr)) {
           arr.forEach((v, i) => {
             if (!v.title) return;
-            LP.state.videos.unshift({
-              id: 'm3v_' + Date.now() + '_' + added + '_' + i,
-              title: v.title,
-              channel: `${v.channel || 'YouTube'} • via ${res.provider}`,
-              topic: v.topic || 'TEDx',
-              url: 'https://www.youtube.com/results?search_query=' + encodeURIComponent(v.query || v.title)
-            });
-            added++;
+            const q = encodeURIComponent(v.query || v.title);
+            if (v.isPlaylist) {
+              LP.state.playlists.unshift({
+                id: 'm3pl_' + Date.now() + '_' + addedPls + '_' + i,
+                title: v.title,
+                channel: `${v.channel || 'YouTube'} • via ${res.provider}`,
+                category: v.category || 'Study & Learning',
+                itemsLabel: 'AI Playlist',
+                thumb: '',
+                url: `https://www.youtube.com/results?search_query=${q}&sp=EgIQAw%253D%253D`
+              });
+              addedPls++;
+            } else {
+              LP.state.videos.unshift({
+                id: 'm3v_' + Date.now() + '_' + addedVids + '_' + i,
+                title: v.title,
+                channel: `${v.channel || 'YouTube'} • via ${res.provider}`,
+                category: v.category || 'Study & Learning',
+                views: 0,
+                thumb: '',
+                url: `https://www.youtube.com/results?search_query=${q}`
+              });
+              addedVids++;
+            }
           });
         }
       } catch {}
     });
 
-    if (added > 0) {
+    if (addedVids + addedPls > 0) {
       LP.saveState();
-      LP.ui.videoChannelFilter = 'ALL';
+      LP.ui.videoMode = 'all';
+      LP.ui.videoCategory = 'ALL';
       LP.academy.selectTab('videos');
-      this.setMultiStatus(`Added ${added} curated videos to YouTube Skills`);
-      LP.showToast(`Added ${added} curated videos`);
+      this.setMultiStatus(`Added ${addedVids} videos & ${addedPls} playlists to YouTube & Playlists`);
+      LP.showToast(`Added ${addedVids + addedPls} learning picks`);
     } else {
       this.setMultiStatus('Could not curate videos — verify your AI keys in Settings.');
     }
   }
 };
 
-// ======================== LIFE ACADEMY RENDERER & LIVE BOOKS/VIDEOS ========================
+// ======================== LIFE ACADEMY RENDERER & TRENDING YOUTUBE ENGINE ========================
 LP.academy = {
+  // 20 verified top Global & Arabic learning channels for live free RSS discovery (with real view counts!)
+  YT_CHANNELS: [
+    { id: 'UCAuUUnT6oDeKwE6v1NGQxug', name: 'TED', category: 'Thinking & Science' },
+    { id: 'UCsooa4yRKGN_zEE8iknghZA', name: 'TED-Ed', category: 'Thinking & Science' },
+    { id: 'UCsXVk37bltHxD1rDPwtNM8Q', name: 'Kurzgesagt', category: 'Thinking & Science' },
+    { id: 'UCHnyfMqiRRG1u-2MsSQLbXA', name: 'Veritasium', category: 'Thinking & Science' },
+    { id: 'UCvQECJukTDE2i6aCoMnS-Vg', name: 'Big Think', category: 'Thinking & Science' },
+    { id: 'UC7IcJI8PUf5Z3zKxnZvTBog', name: 'The School of Life', category: 'Habits & Mindset' },
+    { id: 'UCX6b17PVsYBQ0ip5gyeme-Q', name: 'CrashCourse', category: 'Study & Learning' },
+    { id: 'UCY1kMZp36IQSyNx_9h4mpCg', name: 'Mark Rober', category: 'Thinking & Science' },
+    { id: 'UCoOae5nYA7VqaXzerajD0lg', name: 'Ali Abdaal', category: 'Productivity' },
+    { id: 'UCG-KntY7aVnIGXYEBQvmBAQ', name: 'Thomas Frank', category: 'Productivity' },
+    { id: 'UCIhJnsJ0IHlVNnYfp-gw_5Q', name: 'Cal Newport', category: 'Productivity' },
+    { id: 'UC2Zs9v2hL2qZZ7vsAENsg4w', name: 'Justin Sung', category: 'Study & Learning' },
+    { id: 'UC2D2CMWXMOVWx7giW1n3LIg', name: 'Huberman Lab', category: 'Habits & Mindset' },
+    { id: 'UCJ24N4O0bP7LGLBDvye7oCA', name: "Matt D'Avella", category: 'Habits & Mindset' },
+    { id: 'UCWo4IA01TXzBeGJJKWHOG9g', name: 'Harvard Business Review', category: 'Business & Leadership' },
+    { id: 'UCEHvaZ336u7TIsUQ2c6SAeQ', name: 'دروس أونلاين', category: 'Arabic Top' },
+    { id: 'UCiIrBHE-gIczdC44c6k3HLQ', name: 'الدحيح • New Media', category: 'Arabic Top' },
+    { id: 'UCtUor2SqesPS3b_SMFtLT_w', name: 'أخضر', category: 'Arabic Top' },
+    { id: 'UCJlu6BjPWHZhzuCc0zVME0Q', name: 'دوباميكافين', category: 'Arabic Top' },
+    { id: 'UCHtySJVmZ18uwGpXEpqD9kA', name: 'الزيتونة', category: 'Arabic Top' },
+    { id: 'UCwjLh640nGXSGa9iHRS31ag', name: 'ثمانية • فنجان', category: 'Arabic Top' }
+  ],
+
+  formatViews(n) {
+    const num = Number(n || 0);
+    if (!num) return '';
+    if (num >= 1000000) return (num / 1000000).toFixed(num >= 10000000 ? 0 : 1) + 'M views';
+    if (num >= 1000) return Math.round(num / 1000) + 'K views';
+    return num + ' views';
+  },
+
+  extractVideoId(url) {
+    const m = String(url || '').match(/[?&]v=([A-Za-z0-9_-]{11})|youtu\.be\/([A-Za-z0-9_-]{11})|\/shorts\/([A-Za-z0-9_-]{11})/);
+    return m ? (m[1] || m[2] || m[3]) : '';
+  },
+
+  async fetchYouTubeChannelRss(ch, limit = 3) {
+    const rssUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${ch.id}`;
+    // Strategy 1: Direct Atom XML (native Android CapacitorHttp — includes exact view counts!)
+    try {
+      const r = await fetch(rssUrl);
+      if (r.ok) {
+        const text = await r.text();
+        if (text.includes('<entry>')) {
+          const doc = new DOMParser().parseFromString(text, 'text/xml');
+          const entries = Array.from(doc.querySelectorAll('entry'));
+          const vids = entries.map(en => {
+            const vid = en.getElementsByTagName('yt:videoId')[0]?.textContent?.trim() || '';
+            const title = en.querySelector('title')?.textContent?.trim() || '';
+            const link = en.querySelector('link')?.getAttribute('href') || (vid ? `https://www.youtube.com/watch?v=${vid}` : '');
+            const pub = en.querySelector('published')?.textContent || '';
+            const statEl = en.getElementsByTagName('media:statistics')[0];
+            const views = Number(statEl?.getAttribute('views') || 0);
+            if (!title || !link || link.includes('/shorts/')) return null;
+            return {
+              id: 'yt_' + (vid || Date.now()),
+              videoId: vid,
+              title,
+              channel: ch.name,
+              category: ch.category,
+              views,
+              ts: pub ? new Date(pub).getTime() : 0,
+              time: LP.formatShortTime(pub),
+              thumb: vid ? `https://i.ytimg.com/vi/${vid}/hqdefault.jpg` : '',
+              url: link
+            };
+          }).filter(Boolean);
+          // Pick top trending (highest views among recent uploads)
+          vids.sort((a, b) => (b.views || 0) - (a.views || 0));
+          return vids.slice(0, limit);
+        }
+      }
+    } catch {}
+
+    // Strategy 2: rss2json fallback (desktop browser preview)
+    try {
+      const r2 = await fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(rssUrl));
+      if (r2.ok) {
+        const d = await r2.json();
+        if (d.status === 'ok' && d.items) {
+          return d.items.slice(0, limit).map(it => {
+            const vid = this.extractVideoId(it.link);
+            return {
+              id: 'yt_' + (vid || Date.now()),
+              videoId: vid,
+              title: it.title || '',
+              channel: ch.name,
+              category: ch.category,
+              views: 0,
+              ts: it.pubDate ? new Date(it.pubDate).getTime() : 0,
+              time: LP.formatShortTime(it.pubDate),
+              thumb: vid ? `https://i.ytimg.com/vi/${vid}/hqdefault.jpg` : (it.thumbnail || ''),
+              url: it.link || '#'
+            };
+          }).filter(v => v.title && !v.url.includes('/shorts/'));
+        }
+      }
+    } catch {}
+    return [];
+  },
+
+  async fetchTrendingYouTube() {
+    const ytKey = (LP.state.apiKeys?.youtube || '').trim();
+    const collectedVids = [];
+    const collectedPls = [];
+
+    // 1. If user configured YouTube Data API v3 key: pull MOST POPULAR learning videos + playlists across broad topics!
+    if (ytKey) {
+      const topicQueries = [
+        { q: 'how to learn faster productivity habits', cat: 'Productivity' },
+        { q: 'critical thinking psychology decision making', cat: 'Thinking & Science' },
+        { q: 'تطوير الذات تنظيم الوقت ملخص كتاب', cat: 'Arabic Top' },
+        { q: 'leadership communication personal finance course', cat: 'Business & Leadership' }
+      ];
+      const pick = topicQueries[LP.ui.bookQueryIndex % topicQueries.length];
+      const pick2 = topicQueries[(LP.ui.bookQueryIndex + 1) % topicQueries.length];
+
+      const apiJobs = [
+        // Popular videos (sorted by viewCount + relevance)
+        fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&order=viewCount&maxResults=10&q=${encodeURIComponent(pick.q)}&key=${encodeURIComponent(ytKey)}`)
+          .then(r => r.ok ? r.json() : null)
+          .then(d => (d?.items || []).forEach(it => {
+            const vid = it.id?.videoId;
+            if (!vid) return;
+            collectedVids.push({
+              id: 'ytapi_' + vid,
+              videoId: vid,
+              title: it.snippet.title,
+              channel: it.snippet.channelTitle,
+              category: pick.cat,
+              views: 0,
+              time: LP.formatShortTime(it.snippet.publishedAt),
+              thumb: it.snippet.thumbnails?.high?.url || `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`,
+              url: `https://www.youtube.com/watch?v=${vid}`
+            });
+          })).catch(() => {}),
+        // Popular full playlists
+        fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=playlist&order=relevance&maxResults=8&q=${encodeURIComponent(pick2.q + ' playlist')}&key=${encodeURIComponent(ytKey)}`)
+          .then(r => r.ok ? r.json() : null)
+          .then(d => (d?.items || []).forEach(it => {
+            const pid = it.id?.playlistId;
+            if (!pid) return;
+            collectedPls.push({
+              id: 'ytpl_' + pid,
+              playlistId: pid,
+              title: it.snippet.title,
+              channel: it.snippet.channelTitle,
+              category: pick2.cat,
+              itemsLabel: 'Live Playlist',
+              thumb: it.snippet.thumbnails?.high?.url || it.snippet.thumbnails?.medium?.url || '',
+              url: `https://www.youtube.com/playlist?list=${pid}`
+            });
+          })).catch(() => {})
+      ];
+      await Promise.allSettled(apiJobs);
+    }
+
+    // 2. Always pull live trending uploads in parallel from our 20+ diverse top Global & Arabic learning channels
+    const rssJobs = this.YT_CHANNELS.map(ch => this.fetchYouTubeChannelRss(ch, 3));
+    const settled = await Promise.allSettled(rssJobs);
+    settled.forEach(s => {
+      if (s.status === 'fulfilled' && Array.isArray(s.value)) collectedVids.push(...s.value);
+    });
+
+    if (collectedVids.length) {
+      // Merge with defaults, deduplicate by videoId/title, rank trending/popular first
+      const seen = new Set();
+      const merged = [];
+      for (const v of [...collectedVids, ...LP.DEFAULT_STATE.videos]) {
+        const key = v.videoId || (v.title || '').toLowerCase().slice(0, 42);
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        merged.push(v);
+      }
+      // Sort live items by popularity (views) and freshness
+      merged.sort((a, b) => {
+        const scoreA = (a.views || 0) + (a.ts ? Math.max(0, 500000 - (Date.now() - a.ts) / 3600000 * 1000) : 0);
+        const scoreB = (b.views || 0) + (b.ts ? Math.max(0, 500000 - (Date.now() - b.ts) / 3600000 * 1000) : 0);
+        return scoreB - scoreA;
+      });
+      LP.state.videos = merged.slice(0, 60);
+    }
+
+    if (collectedPls.length) {
+      const seenP = new Set();
+      const mergedP = [];
+      for (const p of [...collectedPls, ...LP.DEFAULT_STATE.playlists]) {
+        const key = p.playlistId || (p.title || '').toLowerCase().slice(0, 42);
+        if (!key || seenP.has(key)) continue;
+        seenP.add(key);
+        mergedP.push(p);
+      }
+      LP.state.playlists = mergedP.slice(0, 36);
+    }
+  },
+
+  async searchYouTube(rawQuery) {
+    const q = (rawQuery ?? document.getElementById('ytSearchInput')?.value ?? '').trim();
+    LP.ui.ytSearchQuery = q;
+    if (!q) {
+      LP.ui.ytSearchResults = null;
+      this.render();
+      return;
+    }
+
+    const ytKey = (LP.state.apiKeys?.youtube || '').trim();
+    if (ytKey) {
+      LP.ui.ytLoading = true;
+      this.render();
+      const vids = [];
+      const pls = [];
+      await Promise.allSettled([
+        fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&order=viewCount&maxResults=10&q=${encodeURIComponent(q)}&key=${encodeURIComponent(ytKey)}`)
+          .then(r => r.ok ? r.json() : null)
+          .then(d => (d?.items || []).forEach(it => {
+            const vid = it.id?.videoId;
+            if (!vid) return;
+            vids.push({
+              id: 'yts_' + vid,
+              videoId: vid,
+              title: it.snippet.title,
+              channel: it.snippet.channelTitle,
+              category: 'Search Result',
+              views: 0,
+              time: LP.formatShortTime(it.snippet.publishedAt),
+              thumb: it.snippet.thumbnails?.high?.url || `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`,
+              url: `https://www.youtube.com/watch?v=${vid}`
+            });
+          })),
+        fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=playlist&maxResults=8&q=${encodeURIComponent(q)}&key=${encodeURIComponent(ytKey)}`)
+          .then(r => r.ok ? r.json() : null)
+          .then(d => (d?.items || []).forEach(it => {
+            const pid = it.id?.playlistId;
+            if (!pid) return;
+            pls.push({
+              id: 'ytsp_' + pid,
+              playlistId: pid,
+              title: it.snippet.title,
+              channel: it.snippet.channelTitle,
+              category: 'Search Playlist',
+              itemsLabel: 'Playlist',
+              thumb: it.snippet.thumbnails?.high?.url || '',
+              url: `https://www.youtube.com/playlist?list=${pid}`
+            });
+          }))
+      ]);
+      LP.ui.ytLoading = false;
+      LP.ui.ytSearchResults = { videos: vids, playlists: pls };
+      this.render();
+      return;
+    }
+
+    // Without API key: filter full local library immediately + offer direct YouTube Video & Playlist deep-search cards
+    const lq = q.toLowerCase();
+    const matchV = (LP.state.videos || []).filter(v =>
+      (v.title || '').toLowerCase().includes(lq) ||
+      (v.channel || '').toLowerCase().includes(lq) ||
+      (v.category || '').toLowerCase().includes(lq)
+    );
+    const matchP = (LP.state.playlists || []).filter(p =>
+      (p.title || '').toLowerCase().includes(lq) ||
+      (p.channel || '').toLowerCase().includes(lq) ||
+      (p.category || '').toLowerCase().includes(lq)
+    );
+    LP.ui.ytSearchResults = { videos: matchV, playlists: matchP };
+    this.render();
+  },
+
+  async refreshTrendingOnly() {
+    LP.ui.ytLoading = true;
+    this.render();
+    await this.fetchTrendingYouTube();
+    LP.saveState();
+    LP.ui.ytLoading = false;
+    this.render();
+    LP.showToast(`Loaded ${LP.state.videos.length} videos & ${LP.state.playlists.length} playlists`);
+  },
+
   selectTab(tab) {
     LP.ui.currentLearnTab = tab;
     document.querySelectorAll('[data-learn]').forEach(p => p.classList.toggle('active', p.dataset.learn === tab));
@@ -455,33 +753,48 @@ LP.academy = {
       } catch {}
     };
 
-    const fetchVideos = async () => {
-      if (LP.state.apiKeys.youtube) {
-        try {
-          const ytQ = ['learning how to learn study techniques', 'time management productivity habits', 'critical thinking decision making'][LP.ui.bookQueryIndex % 3];
-          const r = await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=6&q=${encodeURIComponent(ytQ)}&key=${encodeURIComponent(LP.state.apiKeys.youtube)}`);
-          if (r.ok) {
-            const d = await r.json();
-            const vids = (d.items || []).map(it => ({
-              id: it.id.videoId,
-              title: it.snippet.title,
-              channel: it.snippet.channelTitle,
-              topic: 'Live YouTube',
-              url: `https://www.youtube.com/watch?v=${it.id.videoId}`
-            }));
-            if (vids.length) LP.state.videos = vids;
-          }
-        } catch {}
-      } else {
-        const ytRss = await LP.news.fetchRssItems('https://www.youtube.com/feeds/videos.xml?channel_id=UCoOae5nYA7VqaXzerajD0lg', 4);
-        if (ytRss.length) {
-          const mapped = ytRss.map(v => ({ id: v.id, title: v.title, channel: 'Ali Abdaal (Live)', topic: 'Productivity & Study', url: v.url }));
-          LP.state.videos = [...mapped, ...LP.DEFAULT_STATE.videos.slice(1)];
-        }
-      }
-    };
+    await Promise.allSettled([fetchBooks(), this.fetchTrendingYouTube()]);
+  },
 
-    await Promise.allSettled([fetchBooks(), fetchVideos()]);
+  renderMediaCard(item, isPlaylist = false) {
+    const aiRef = LP.reg('learn', {
+      prompt: isPlaylist
+        ? `لخّص أهم الأفكار والمحاور اللي هتعلمها من سلسلة/بلايليست: ${item.title} (${item.channel})`
+        : `لخّص أهم الأفكار العملية حول: ${item.title}`
+    });
+    const saveRef = LP.reg('learn', {
+      type: isPlaylist ? 'Playlist' : 'YouTube',
+      title: item.title,
+      url: item.url,
+      note: item.channel
+    });
+    const viewStr = !isPlaylist ? this.formatViews(item.views) : (item.itemsLabel || 'Playlist');
+    const thumbHtml = item.thumb
+      ? `<a class="yt-thumb-wrap" href="${LP.esc(LP.safeUrl(item.url))}" target="_blank" rel="noopener noreferrer">
+           <img class="yt-thumb" src="${LP.esc(item.thumb)}" alt="" loading="lazy" />
+           <span class="yt-overlay-left">${LP.esc(item.category || 'Learning')}</span>
+           ${viewStr ? `<span class="yt-overlay-badge ${isPlaylist ? 'playlist' : ''}">${isPlaylist ? LP.icon('book', 'icon-sm') : LP.icon('play', 'icon-sm')} ${LP.esc(viewStr)}</span>` : ''}
+         </a>`
+      : '';
+
+    return `
+      <article class="yt-card">
+        ${thumbHtml}
+        <div class="yt-body">
+          <div class="feed-meta" style="margin-bottom:5px;">
+            <span class="badge ${isPlaylist ? 'badge-purple' : 'badge-red'}">${isPlaylist ? 'Playlist' : 'Video'}</span>
+            <span>${LP.esc(item.channel)}</span>
+            ${item.time ? `<span>• ${LP.esc(item.time)}</span>` : ''}
+          </div>
+          <div class="feed-title ${LP.isArabic(item.title) ? 'rtl' : ''}" style="margin-bottom:10px; flex:1;">${LP.esc(item.title)}</div>
+          <div class="feed-actions">
+            <a href="${LP.esc(LP.safeUrl(item.url))}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">${LP.icon('play', 'icon-sm')} ${isPlaylist ? 'Open Playlist' : 'Watch'}</a>
+            <button type="button" class="btn btn-soft btn-sm" data-action="ask-ai" data-ref="${aiRef}">${LP.icon('sparkles', 'icon-sm')} Takeaways</button>
+            <button type="button" class="btn btn-outline btn-sm" data-action="save-item" data-ref="${saveRef}">${LP.icon('vault', 'icon-sm')} Save</button>
+          </div>
+        </div>
+      </article>
+    `;
   },
 
   render() {
@@ -511,39 +824,106 @@ LP.academy = {
         `;
       }).join('');
     } else if (LP.ui.currentLearnTab === 'videos') {
-      const filters = [
-        { k: 'ALL', label: 'All' },
-        { k: 'دروس أونلاين', label: 'دروس أونلاين' },
-        { k: 'الزيتونة', label: 'الزيتونة' },
-        { k: 'TEDx', label: 'TEDx' },
-        { k: 'ملخصات كتب', label: 'أخضر / دوباميكافين' }
+      const modes = [
+        { k: 'all', label: `All (${(LP.state.videos || []).length + (LP.state.playlists || []).length})` },
+        { k: 'videos', label: `Videos (${(LP.state.videos || []).length})` },
+        { k: 'playlists', label: `Playlists (${(LP.state.playlists || []).length})` }
       ];
-      const chFilterHtml = `<div class="pill-row">${filters.map(f => `
-        <button type="button" class="pill ${LP.ui.videoChannelFilter === f.k ? 'active' : ''}" data-action="vid-filter" data-id="${LP.esc(f.k)}">${LP.esc(f.label)}</button>
-      `).join('')}</div>`;
-      const filtered = LP.ui.videoChannelFilter === 'ALL'
-        ? LP.state.videos
-        : LP.state.videos.filter(v => (v.topic || '').includes(LP.ui.videoChannelFilter) || (v.channel || '').includes(LP.ui.videoChannelFilter));
+      const cats = [
+        { k: 'ALL', label: 'All Topics' },
+        { k: 'Productivity', label: 'Productivity' },
+        { k: 'Study & Learning', label: 'Study & Memory' },
+        { k: 'Thinking & Science', label: 'Thinking & Science' },
+        { k: 'Habits & Mindset', label: 'Habits & Mindset' },
+        { k: 'Business & Leadership', label: 'Business & Finance' },
+        { k: 'Arabic Top', label: 'Arabic Top' }
+      ];
 
-      box.innerHTML = chFilterHtml + filtered.map(v => {
-        const aiRef = LP.reg('learn', { prompt: 'لخّص أهم الأفكار العملية حول: ' + v.title });
-        const saveRef = LP.reg('learn', { type: 'YouTube', title: v.title, url: v.url, note: v.channel });
-        return `
-          <article class="feed-item">
-            <div class="feed-meta">
-              <span class="badge badge-red">YouTube</span>
-              <span class="badge badge-blue">${LP.esc(v.topic || 'Life Skills')}</span>
-              <span>${LP.esc(v.channel)}</span>
-            </div>
-            <div class="feed-title ${LP.isArabic(v.title) ? 'rtl' : ''}">${LP.esc(v.title)}</div>
-            <div class="feed-actions">
-              <a href="${LP.esc(LP.safeUrl(v.url))}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">${LP.icon('play', 'icon-sm')} Watch</a>
-              <button type="button" class="btn btn-soft btn-sm" data-action="ask-ai" data-ref="${aiRef}">${LP.icon('sparkles', 'icon-sm')} Takeaways</button>
-              <button type="button" class="btn btn-outline btn-sm" data-action="save-item" data-ref="${saveRef}">${LP.icon('vault', 'icon-sm')} Save</button>
-            </div>
-          </article>
+      const searchHtml = `
+        <div class="search-box" style="margin-bottom:8px;">
+          ${LP.icon('search', 'icon-sm')}
+          <input type="search" id="ytSearchInput" value="${LP.esc(LP.ui.ytSearchQuery || '')}" placeholder="Search learning videos or playlists..." />
+          <button type="button" class="btn btn-primary btn-sm" data-action="yt-search">Find</button>
+          <button type="button" class="btn btn-soft btn-sm" data-action="yt-refresh" title="Pull latest trending videos">${LP.icon('refresh', 'icon-sm')}</button>
+        </div>
+        <div class="pill-row" style="margin-bottom:6px;">
+          ${modes.map(m => `<button type="button" class="pill ${LP.ui.videoMode === m.k ? 'active' : ''}" data-action="yt-mode" data-id="${m.k}">${LP.esc(m.label)}</button>`).join('')}
+        </div>
+        <div class="pill-row">
+          ${cats.map(c => `<button type="button" class="pill ${LP.ui.videoCategory === c.k ? 'active' : ''}" data-action="yt-cat" data-id="${LP.esc(c.k)}">${LP.esc(c.label)}</button>`).join('')}
+        </div>
+      `;
+
+      if (LP.ui.ytLoading) {
+        box.innerHTML = searchHtml + `
+          <div class="card">
+            <div class="skeleton" style="height:140px;"></div>
+            <div class="skeleton" style="width:75%;"></div>
+            <div class="skeleton" style="width:45%;"></div>
+          </div>
         `;
-      }).join('');
+        return;
+      }
+
+      const isSearching = Boolean(LP.ui.ytSearchQuery && LP.ui.ytSearchResults);
+      const srcVideos = isSearching ? LP.ui.ytSearchResults.videos : (LP.state.videos || []);
+      const srcPlaylists = isSearching ? LP.ui.ytSearchResults.playlists : (LP.state.playlists || []);
+
+      const filterByCat = (arr) => LP.ui.videoCategory === 'ALL'
+        ? arr
+        : arr.filter(x => (x.category || '').toLowerCase() === LP.ui.videoCategory.toLowerCase());
+
+      const showVideos = LP.ui.videoMode !== 'playlists' ? filterByCat(srcVideos) : [];
+      const showPlaylists = LP.ui.videoMode !== 'videos' ? filterByCat(srcPlaylists) : [];
+
+      let searchBanner = '';
+      if (isSearching) {
+        const encQ = encodeURIComponent(LP.ui.ytSearchQuery);
+        searchBanner = `
+          <div class="card card-accent" style="padding:12px 14px; margin-bottom:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+              <div style="font-size:13px; font-weight:700;">Results for <span style="color:var(--brand);">"${LP.esc(LP.ui.ytSearchQuery)}"</span> (${showVideos.length} videos, ${showPlaylists.length} playlists)</div>
+              <button type="button" class="btn btn-outline btn-xs" data-action="yt-clear">Clear</button>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <a href="https://www.youtube.com/results?search_query=${encQ}&sp=CAM%253D" target="_blank" rel="noopener noreferrer" class="btn btn-soft btn-xs">${LP.icon('external', 'icon-sm')} Most Viewed on YouTube</a>
+              <a href="https://www.youtube.com/results?search_query=${encQ}&sp=EgIQAw%253D%253D" target="_blank" rel="noopener noreferrer" class="btn btn-soft btn-xs">${LP.icon('book', 'icon-sm')} All Playlists on YouTube</a>
+            </div>
+          </div>
+        `;
+      }
+
+      let contentHtml = '';
+      if (showPlaylists.length && (LP.ui.videoMode === 'playlists' || LP.ui.videoMode === 'all')) {
+        const plSlice = LP.ui.videoMode === 'all' ? showPlaylists.slice(0, 6) : showPlaylists;
+        contentHtml += `
+          <div class="league-group-head" style="margin-top:4px;">
+            <span>Curated & Trending Playlists</span>
+            ${LP.ui.videoMode === 'all' && showPlaylists.length > 6 ? `<button type="button" class="btn btn-soft btn-xs" data-action="yt-mode" data-id="playlists">View All ${showPlaylists.length}</button>` : `<span class="badge badge-purple">${showPlaylists.length}</span>`}
+          </div>
+          <div class="yt-grid" style="margin-bottom:14px;">${plSlice.map(p => this.renderMediaCard(p, true)).join('')}</div>
+        `;
+      }
+
+      if (showVideos.length && (LP.ui.videoMode === 'videos' || LP.ui.videoMode === 'all')) {
+        contentHtml += `
+          <div class="league-group-head">
+            <span>Popular & Trending Learning Videos</span>
+            <span class="badge badge-blue">${showVideos.length}</span>
+          </div>
+          <div class="yt-grid">${showVideos.map(v => this.renderMediaCard(v, false)).join('')}</div>
+        `;
+      }
+
+      if (!contentHtml) {
+        contentHtml = '<div class="card empty-state">No matching videos or playlists in this filter. Try All Topics or search directly on YouTube above.</div>';
+      }
+
+      box.innerHTML = searchHtml + searchBanner + contentHtml;
+
+      document.getElementById('ytSearchInput')?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') LP.academy.searchYouTube();
+      });
     } else if (LP.ui.currentLearnTab === 'books') {
       box.innerHTML = LP.state.books.map(b => {
         const aiRef = LP.reg('learn', { prompt: `اعطيني ملخص عملي في 5 نقاط لكتاب: ${b.title} للكاتب ${b.author}` });

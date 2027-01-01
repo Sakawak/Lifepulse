@@ -591,9 +591,24 @@ LP.bindEvents = function () {
       case 'cycle-course':
         LP.academy.cycleCourseStatus(Number(id));
         break;
-      case 'vid-filter':
-        LP.ui.videoChannelFilter = id;
+      case 'yt-mode':
+        LP.ui.videoMode = id;
         LP.academy.render();
+        break;
+      case 'yt-cat':
+        LP.ui.videoCategory = id;
+        LP.academy.render();
+        break;
+      case 'yt-search':
+        LP.academy.searchYouTube();
+        break;
+      case 'yt-clear':
+        LP.ui.ytSearchQuery = '';
+        LP.ui.ytSearchResults = null;
+        LP.academy.render();
+        break;
+      case 'yt-refresh':
+        LP.academy.refreshTrendingOnly();
         break;
       case 'add-hack':
         LP.academy.addCustomHack();

@@ -10,7 +10,7 @@
     } catch {}
   </script>
   <meta name="theme-color" content="#FFFFFF" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2338BDF8'/%3E%3Cpath d='M5 16h4.5l3-8.5 4.8 17 3.2-8.5H27' fill='none' stroke='%23fff' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/png" href="img/app-icon.png" />
   <title>LifePulse — Daily Personal Assistant</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -23,9 +23,7 @@
   <header class="topbar">
     <div class="brand">
       <div class="brand-mark" aria-hidden="true">
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 12h3.5l2.2-6.5 3.6 13 2.4-6.5H21"/>
-        </svg>
+        <img src="img/app-icon.png" alt="LifePulse" />
       </div>
       <div class="brand-copy">
         <h1>LifePulse</h1>
@@ -313,7 +311,7 @@
 
       <div class="pill-row">
         <button type="button" class="pill active" data-learn="courses" onclick="LP.academy.selectTab('courses')">Top Courses</button>
-        <button type="button" class="pill" data-learn="videos" onclick="LP.academy.selectTab('videos')">YouTube Skills</button>
+        <button type="button" class="pill" data-learn="videos" onclick="LP.academy.selectTab('videos')">YouTube & Playlists</button>
         <button type="button" class="pill" data-learn="books" onclick="LP.academy.selectTab('books')">Books</button>
         <button type="button" class="pill" data-learn="hacks" onclick="LP.academy.selectTab('hacks')">Mental Models</button>
       </div>
