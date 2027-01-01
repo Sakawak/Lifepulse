@@ -8,7 +8,7 @@
   },
   "android": {
     "allowMixedContent": true,
-    "backgroundColor": "#F0F9FF"
+    "backgroundColor": "#FFFFFF"
   },
   "plugins": {
     "CapacitorHttp": {
@@ -16,12 +16,12 @@
     },
     "SplashScreen": {
       "launchShowDuration": 1600,
-      "backgroundColor": "#F0F9FF",
+      "backgroundColor": "#FFFFFF",
       "androidScaleType": "CENTER_CROP",
       "showSpinner": false
     },
     "LocalNotifications": {
-      "smallIcon": "ic_stat_icon_config_sample",
+      "smallIcon": "ic_stat_lifepulse",
       "iconColor": "#0EA5E9",
       "sound": "default"
     }
