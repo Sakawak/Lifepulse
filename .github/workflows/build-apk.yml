@@ -35,20 +35,17 @@ jobs:
               echo "::error::Decoded keystore is empty. Check ANDROID_DEBUG_KEYSTORE_BASE64 secret."
               exit 1
             fi
-            # Verify keystore integrity and print ONLY its public SHA-256 fingerprint
-            ALIAS=$(keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android 2>/dev/null \
-              | awk -F',' '/PrivateKeyEntry/ {print $1; exit}' | xargs || true)
+            ALIAS=$(keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android 2>/dev/null | awk -F',' '/PrivateKeyEntry/ {print $1; exit}' | xargs || true)
             if [ -z "$ALIAS" ]; then
               echo "::error::Keystore is invalid or does not use the default 'android' password. Regenerate ANDROID_DEBUG_KEYSTORE_BASE64."
               exit 1
             fi
             echo "KEYSTORE_ALIAS=$ALIAS" >> "$GITHUB_ENV"
             echo "HAS_PERMANENT_KEYSTORE=true" >> "$GITHUB_ENV"
-            FP=$(keytool -list -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias "$ALIAS" 2>/dev/null \
-              | grep -m1 'SHA256:' | xargs || true)
+            FP=$(keytool -list -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias "$ALIAS" 2>/dev/null | grep -m1 'SHA256:' | xargs || true)
             echo "Permanent keystore restored (alias: $ALIAS, $FP)"
           else
-            echo "::warning::No ANDROID_DEBUG_KEYSTORE_BASE64 secret found — using ephemeral debug keystore (in-place updates will NOT work)."
+            echo "::warning::No ANDROID_DEBUG_KEYSTORE_BASE64 secret found - using ephemeral debug keystore."
             echo "HAS_PERMANENT_KEYSTORE=false" >> "$GITHUB_ENV"
           fi
 
@@ -64,77 +61,16 @@ jobs:
       - name: Generate Custom Baby Blue Icon & Splash Screen
         run: npx capacitor-assets generate --android
 
-      - name: Create Monochrome Notification Icon Drawable
-        run: |
-          mkdir -p android/app/src/main/res/drawable
-          cat << 'EOF' > android/app/src/main/res/drawable/ic_stat_lifepulse.xml
-          <vector xmlns:android="http://schemas.android.com/apk/res/android"
-              android:width="24dp"
-              android:height="24dp"
-              android:viewportWidth="24"
-              android:viewportHeight="24">
-              <path
-                  android:fillColor="#FFFFFFFF"
-                  android:pathData="M3,12h3.5l2.2,-6.2l3.6,12.4l2.4,-6.2H21v2h-4.9l-3.8,9.2l-3.7,-12.6L6.9,14H3V12z"/>
-          </vector>
-          EOF
-
       - name: Sync Web & Native Plugins
         run: npx cap sync android
 
-      - name: Configure Versioning, Signing & Android Permissions
+      - name: Configure Versioning, Signing, Notification Icon & Permissions
         env:
           RUN_NUM: ${{ github.run_number }}
         run: |
-          VERSION_CODE=$((200 + RUN_NUM))
-          VERSION_NAME="2.0.${RUN_NUM}"
-          echo "VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
-          echo "VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
-
-          GRADLE_FILE="android/app/build.gradle"
-          sed -i "s/versionCode [0-9]\+/versionCode ${VERSION_CODE}/" "$GRADLE_FILE"
-          sed -i "s/versionName \"[^\"]*\"/versionName \"${VERSION_NAME}\"/" "$GRADLE_FILE"
-
-          if [ "${HAS_PERMANENT_KEYSTORE}" = "true" ]; then
-            KS_PATH="$HOME/.android/debug.keystore"
-            KS_ALIAS="${KEYSTORE_ALIAS:-androiddebugkey}"
-            node -e '
-              const fs = require("fs");
-              const p = "android/app/build.gradle";
-              let txt = fs.readFileSync(p, "utf8");
-              const signingBlock = `
-    signingConfigs {
-        debug {
-            storeFile file("${process.env.HOME}/.android/debug.keystore")
-            storePassword "android"
-            keyAlias "${process.env.KEYSTORE_ALIAS || "androiddebugkey"}"
-            keyPassword "android"
-        }
-    }
-`;
-              if (!txt.includes("signingConfigs")) {
-                txt = txt.replace(/buildTypes\s*\{/, signingBlock + "    buildTypes {");
-              }
-              if (!txt.includes("signingConfig signingConfigs.debug")) {
-                txt = txt.replace(/buildTypes\s*\{/, "buildTypes {\n        debug {\n            signingConfig signingConfigs.debug\n        }");
-              }
-              fs.writeFileSync(p, txt);
-            '
-          fi
-
-          MANIFEST="android/app/src/main/AndroidManifest.xml"
-          if ! grep -q "usesCleartextTraffic" "$MANIFEST"; then
-            sed -i 's/<application/<application android:usesCleartextTraffic="true"/' "$MANIFEST"
-          fi
-          for PERM in \
-            "android.permission.POST_NOTIFICATIONS" \
-            "android.permission.SCHEDULE_EXACT_ALARM" \
-            "android.permission.ACCESS_COARSE_LOCATION" \
-            "android.permission.ACCESS_FINE_LOCATION"; do
-            if ! grep -q "$PERM" "$MANIFEST"; then
-              sed -i "s|<application|<uses-permission android:name=\"${PERM}\"/>\n    <application|" "$MANIFEST"
-            fi
-          done
+          echo "VERSION_CODE=$((200 + RUN_NUM))" >> "$GITHUB_ENV"
+          echo "VERSION_NAME=2.0.${RUN_NUM}" >> "$GITHUB_ENV"
+          node scripts/configure-android.mjs
 
       - name: Build Debug APK
         working-directory: android
